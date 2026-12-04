@@ -27,3 +27,15 @@ node make_pdfs.js        # QR sheets as PDFs
 ```
 
 `base_url` in `config.json` is what the QR codes point to. Change it when the site moves to its permanent address, then rebuild the PDFs.
+
+## Another team / site (example: girls U17)
+Each site has its own config file. `config-girls.json` builds `site-girls/` and `print-girls/`:
+
+    node scrape_sr.js --config config-girls.json   # only the SportsRecruits profiles named in its roster
+    python3 build.py --config config-girls.json
+    node make_pdfs.js --config config-girls.json
+
+Roster rules (all sites): the TeamSnap list in a team's `"roster"` decides who is on the team.
+Uniform # = override, else TeamSnap, else SportsRecruits. Grad year only when confirmed (profile or owner).
+With `"event": {"tracker": false}`, match times come from the team's `"matches"` list
+(`{"t": "2026-12-06T21:00:00Z", "opp": "...", "field": "..."}`).

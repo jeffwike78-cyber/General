@@ -6,14 +6,17 @@
     "tracker_name": "Fort Wayne United FC",
     "website": "https://fwunitedfc.com/",
     "sportsrecruits": "https://my.sportsrecruits.com/organization/fort_wayne_united_fc",
-    "instagram": "https://www.instagram.com/fw_united_fc/"
+    "instagram": "https://www.instagram.com/fw_united_fc/",
+    "league_line": "Fort Wayne, Indiana · MLS NEXT Great Lakes North"
   },
   "event": {
     "title": "MLS NEXT Fest 2026",
     "place": "Mesa, AZ",
     "dates": "Dec 2–13, 2026",
     "division": "adshowcase",
-    "division_label": "Academy Showcase"
+    "division_label": "Academy Showcase",
+    "league": "MLS NEXT",
+    "tracker": true
   },
   "teams": [
     {

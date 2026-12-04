@@ -1,6 +1,9 @@
 // Reads public SportsRecruits team pages + athlete profiles (rendered text only) into players.json
 const {chromium}=require('playwright');const fs=require('fs');
-const TEAMS=['fw_united_mls_next_academy_1','fw_united_mls_next_academy_2','fw_united_mls_next_academy_3'];
+// Default: the club's SportsRecruits team pages. With --config <file>: only the profiles named in that
+// config's TeamSnap roster ("sr" slug), written to its players_file.
+const ci=process.argv.indexOf('--config');const CFG=ci>-1?JSON.parse(fs.readFileSync(process.argv[ci+1])):null;
+const TEAMS=CFG?[]:['fw_united_mls_next_academy_1','fw_united_mls_next_academy_2','fw_united_mls_next_academy_3'];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function parseProfile(t){
   const L=t.split('\n').map(s=>s.trim()).filter(Boolean);
@@ -21,6 +24,7 @@ function parseProfile(t){
   const rows=await p.$$eval('a[href*="/athlete/"]',as=>as.map(a=>({href:a.href.split('?')[0],text:a.innerText.trim()})).filter(x=>x.text));
   const seen=new Set();for(const r of rows){if(seen.has(r.href))continue;seen.add(r.href);const m=r.text.match(/^(.*?)(?:,\s*(\d{4}))?$/);roster.push({team:t,sr:r.href,name:m[1],grad:m[2]||''})}
   console.log(t,seen.size);await p.close();await sleep(1500)}
+ if(CFG)for(const t of CFG.teams)for(const r of t.roster||[])if(r.sr)roster.push({team:t.key,sr:'https://my.sportsrecruits.com/athlete/'+r.sr,name:r.name,grad:''});
  const out=[];const q=[...roster];
  async function worker(){while(q.length){const r=q.shift();const p=await ctx.newPage();
    try{await p.goto(r.sr,{waitUntil:'networkidle',timeout:60000});
@@ -29,6 +33,6 @@ function parseProfile(t){
    }catch(e){out.push({...r,err:e.message.slice(0,80)})}
    await p.close();await sleep(1200)}}
  await Promise.all([worker(),worker(),worker()]);
- fs.writeFileSync(__dirname+'/data/players.json',JSON.stringify(out,null,1));
+ fs.writeFileSync(__dirname+'/data/'+(CFG&&CFG.players_file||'players.json'),JSON.stringify(out,null,1));
  console.log('profiles',out.length,'errors',out.filter(x=>x.err).length,'with club#',out.filter(x=>x.clubNum).length,'with ht',out.filter(x=>x.ht).length,'with HS',out.filter(x=>x.hs).length);
  await b.close()})();

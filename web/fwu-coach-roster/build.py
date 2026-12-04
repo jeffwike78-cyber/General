@@ -9,6 +9,7 @@ Steps (all automatic):
   5. Write site/index.html (the coach page) and print/<team>.html (QR sheets).
 
 Run:  python3 build.py            (use --offline to skip downloads)
+      python3 build.py --config config-girls.json   (another team/site)
 """
 import json, re, subprocess, sys, hashlib
 from datetime import datetime, timezone
@@ -19,10 +20,12 @@ from PIL import Image
 import qrcode
 
 ROOT = Path(__file__).resolve().parent
-SITE, IMG, PRINT, DATA = ROOT / "site", ROOT / "site" / "img", ROOT / "print", ROOT / "data"
 OFFLINE = "--offline" in sys.argv
+CONFIG = sys.argv[sys.argv.index("--config") + 1] if "--config" in sys.argv else "config.json"
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36"
-cfg = json.loads((ROOT / "config.json").read_text())
+cfg = json.loads((ROOT / CONFIG).read_text())
+SITE, PRINT, DATA = ROOT / cfg.get("site_dir", "site"), ROOT / cfg.get("print_dir", "print"), ROOT / "data"
+IMG = SITE / "img"
 
 
 def fetch(url):
@@ -60,6 +63,8 @@ def clean(v):
     v = (v or "").strip()
     if v in ("-", "–", "—"):
         return ""
+    if v.isupper() and len(v) > 3:  # "WARSAW, IN" -> "Warsaw, IN"
+        v = " ".join(w if len(w.strip(",")) <= 2 else w.capitalize() for w in v.split())
     return v[0].upper() + v[1:] if v else v
 
 
@@ -72,20 +77,22 @@ def players_for(team):
     falls back to the SportsRecruits grad year, minus anyone on another team's TeamSnap list.
     Uniform #: manual override, else TeamSnap, else SportsRecruits. Details come from SportsRecruits."""
     by_grad = {t["grad"]: t["key"] for t in cfg["teams"]}
-    raw = json.loads((DATA / "players.json").read_text())
+    raw = json.loads((DATA / cfg.get("players_file", "players.json")).read_text())
     nums = {}
-    for t in json.loads((DATA / "sr_team_numbers.json").read_text()).values():
+    numfile = cfg.get("sr_numbers_file", "sr_team_numbers.json")
+    for t in (json.loads((DATA / numfile).read_text()).values() if numfile else []):
         for p in t["players"]:
             if p.get("num") is not None and str(p["num"]) != "":
                 nums[p["sr"]] = str(p["num"])
     ov = cfg.get("overrides", {})
     roster = {norm(r["name"]): r for r in team.get("roster", [])}
+    by_slug = {r["sr"]: norm(r["name"]) for r in team.get("roster", []) if r.get("sr")}
     elsewhere = {norm(r["name"]) for t in cfg["teams"] if t["key"] != team["key"] for r in t.get("roster", [])}
     out, seen, found = [], set(), set()
     for p in raw:
         slug = p["sr"].rstrip("/").split("/")[-1]
         o = ov.get(slug, {})
-        key = norm(o.get("name", p["name"]))
+        key = by_slug.get(slug) or norm(o.get("name", p["name"]))
         if slug in seen or key in found or o.get("hide"):
             continue
         if roster:
@@ -106,8 +113,9 @@ def players_for(team):
         if hs.lower() in ("high school team",):
             hs = ""
         out.append({
+            "id": p["sr"],
             "n": str(o.get("num") or ts or sr_n),
-            "name": o.get("name", p["name"]),
+            "name": o.get("name") or roster.get(key, {}).get("name") or p["name"],
             "grad": grad,
             "pos": " / ".join(POS[x][1] for x in parts),
             "g": POS[parts[0]][1] if parts else "",
@@ -121,13 +129,20 @@ def players_for(team):
             "email": o.get("email", ""),
         })
     for k, r in roster.items():
-        if k not in found:
-            print(f"  ! {r['name']} is on TeamSnap but has no SportsRecruits profile match: add an override")
+        if k not in found:  # on TeamSnap, no SportsRecruits profile: name, number, grad if confirmed
+            if not r.get("no_profile_ok", True):
+                print(f"  ! {r['name']} has no SportsRecruits profile match")
+            out.append({"id": "n:" + k, "n": str(r.get("num", "")), "name": r["name"], "grad": r.get("grad", ""),
+                        "pos": "", "g": "", "ht": "", "foot": "", "hs": "", "home": "", "sr": "", "video": False,
+                        "photo": "", "email": ""})
     out.sort(key=lambda x: (x["n"] == "", int(x["n"]) if x["n"].isdigit() else 0, x["name"]))
     return out
 
 
-def games_for(age):
+def games_for(t):
+    if not cfg["event"].get("tracker", True):  # no league feed: matches typed into config
+        return sorted(t.get("matches", []), key=lambda g: g["t"]), t.get("group", "")
+    age = t["age"]
     path = DATA / f"tracker_{age}.json"
     if not OFFLINE:
         path.write_bytes(fetch(f"https://mlsnexttracker.com/api/fest?age={age}&division={cfg['event']['division']}"))
@@ -172,11 +187,12 @@ def main():
     teams = []
     for t in cfg["teams"]:
         print("team", t["age"])
-        games, group = games_for(t["age"])
+        games, group = games_for(t)
         teams.append({**t, "group": group, "games": games, "players": players_for(t),
-                      "tracker": f"https://mlsnexttracker.com/fest/{t['key']}/{cfg['event']['division']}/{trk}",
+                      "tracker": f"https://mlsnexttracker.com/fest/{t['key']}/{cfg['event']['division']}/{trk}" if cfg["event"].get("tracker", True) else "",
                       "url": f"{cfg['base_url']}{t['key']}/", "pdf": f"/{t['key']}/FWU-{t['age']}-roster.pdf"})
     data = {"club": cfg["club"], "event": cfg["event"], "staff": cfg.get("staff", []), "support": cfg.get("support", {}),
+            "contact_note": cfg.get("contact_note", "Message any player through the Message button on their SportsRecruits profile (college coach login)."),
             "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "teams": teams}
     blob = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     html = (ROOT / "template.html").read_text().replace("/*__DATA__*/null", blob)
@@ -186,8 +202,10 @@ def main():
         (SITE / t["key"] / "index.html").write_text(html)
     ptpl = (ROOT / "print_template.html").read_text()
     for t in teams:
-        page = ptpl.replace("/*__DATA__*/null", json.dumps({"team": t, "club": cfg["club"], "event": cfg["event"], "staff": cfg.get("staff", [])}, ensure_ascii=False).replace("</", "<\\/"))
-        page = page.replace("<!--QR-->", qr_svg(t["url"])).replace("/img/", "../site/img/").replace('"img/', '"../site/img/')
+        page = ptpl.replace("/*__DATA__*/null", json.dumps({"team": t, "club": cfg["club"], "event": cfg["event"], "staff": cfg.get("staff", []),
+                                       "bullet1": cfg.get("print_bullet1", "Every player's SportsRecruits profile and film"),
+                                       "footer": cfg.get("print_footer", "Message players through their SportsRecruits profile.")}, ensure_ascii=False).replace("</", "<\\/"))
+        page = page.replace("<!--QR-->", qr_svg(t["url"])).replace("/img/", f"../{SITE.name}/img/").replace('"img/', f'"../{SITE.name}/img/')
         (PRINT / f"{t['key']}.html").write_text(page)
     for t in teams:
         print(f"  {t['age']}: {len(t['players'])} players, {sum(1 for p in t['players'] if p['n'])} with numbers, {len(t['games'])} games")

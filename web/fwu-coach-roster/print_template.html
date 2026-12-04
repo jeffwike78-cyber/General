@@ -46,28 +46,29 @@ h3{margin:0 0 .06in;font:800 16pt "Barlow Condensed";border-bottom:2px solid #11
 <div class="cta">
 <h2>College coaches,<br><span>scan&nbsp;here</span></h2>
 <p>Our full squad on your phone:</p>
-<ul><li>Every player's SportsRecruits profile and film</li><li>Find a player by name or uniform #</li><li>Match times and fields</li></ul>
+<ul><li id="b1"></li><li>Find a player by name or uniform #</li><li>Match times and fields</li></ul>
 <div class="url" id="url"></div>
 <div class="con" id="con"></div>
 </div>
 </div>
 <div class="lists">
-<div><h3>Matches · Arizona time</h3><div id="games"></div></div>
+<div><h3 id="mh">Matches · Arizona time</h3><div id="games"></div></div>
 <div><h3 id="sqh">Squad</h3><div class="sq" id="sq"></div></div>
 </div>
-<div class="foot"><span>Message players through their SportsRecruits profile.</span><span id="upd"></span></div>
+<div class="foot"><span id="ft"></span><span id="upd"></span></div>
 </div>
 <script>
 {
 const D=/*__DATA__*/null,T=D.team;
 const $=id=>document.getElementById(id);
 const f=o=>new Intl.DateTimeFormat('en-US',{timeZone:'America/Phoenix',...o});
-$('ev').textContent=`${D.event.title} · ${T.group} · ${D.event.place}`;
+$('ev').textContent=[D.event.title,T.group,D.event.place].filter(Boolean).join(' · ');
+$('b1').textContent=D.bullet1;if(!T.games.length)$('mh').textContent='Matches';$('ft').textContent=D.footer;
 $('age').textContent=T.age;
 $('url').textContent=T.url;
 const G=[...new Set(T.players.map(p=>p.grad).filter(Boolean))].sort();
 $('sqh').textContent=`${T.age} squad`+(G.length?` · Class of ${G.join(' & ')}`:'');
-$('games').innerHTML='';
+$('games').innerHTML=T.games.length?'':'<div class="g"><div></div><div>Match times and fields will be posted on the roster page.</div></div>';
 for(const g of T.games){const d=new Date(g.t),el=document.createElement('div');el.className='g';
  const b=document.createElement('b');b.textContent=`${f({weekday:'short'}).format(d)} ${f({hour:'numeric',minute:'2-digit'}).format(d)}`;
  const s=document.createElement('div');s.textContent='vs '+g.opp;const sm=document.createElement('small');sm.textContent=g.field.replace('Arizona Athletic Grounds','AZ Athletic Grounds');s.append(document.createElement('br'),sm);
