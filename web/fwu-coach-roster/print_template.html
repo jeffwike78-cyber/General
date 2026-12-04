@@ -72,7 +72,8 @@ for(const g of T.games){const d=new Date(g.t),el=document.createElement('div');e
  const b=document.createElement('b');b.textContent=`${f({weekday:'short'}).format(d)} ${f({hour:'numeric',minute:'2-digit'}).format(d)}`;
  const s=document.createElement('div');s.textContent='vs '+g.opp;const sm=document.createElement('small');sm.textContent=g.field.replace('Arizona Athletic Grounds','AZ Athletic Grounds');s.append(document.createElement('br'),sm);
  el.append(b,s);$('games').append(el)}
-for(const p of T.players){const r=document.createElement('div');r.className='r';
+const byGrad=[...T.players].sort((a,b)=>(a.grad||'9999').localeCompare(b.grad||'9999')||(a.n===''?1:0)-(b.n===''?1:0)||(+a.n||0)-(+b.n||0)||a.name.localeCompare(b.name));
+for(const p of byGrad){const r=document.createElement('div');r.className='r';
  const n=document.createElement('span');n.className='n';n.textContent=p.n?'#'+p.n:'';
  const nm=document.createElement('span');nm.textContent=p.name;
  const ps=document.createElement('span');ps.className='p';ps.textContent=[p.g,p.grad&&"'"+p.grad.slice(2)].filter(Boolean).join(' · ');

@@ -19,7 +19,63 @@
     {
       "key": "u19",
       "age": "U19",
-      "grad": "2027"
+      "grad": "2027",
+      "roster_source": "TeamSnap U19 MLS, Dec 4 2026",
+      "roster": [
+        {
+          "name": "Ali Kliko"
+        },
+        {
+          "name": "Boston Stansifer"
+        },
+        {
+          "name": "Caleb Wike"
+        },
+        {
+          "name": "Colson Boersma"
+        },
+        {
+          "name": "Connor McAfoose",
+          "num": "0"
+        },
+        {
+          "name": "Cooper Abel",
+          "num": "2"
+        },
+        {
+          "name": "Hudson Douglas",
+          "num": "11"
+        },
+        {
+          "name": "James Neebes",
+          "num": "21"
+        },
+        {
+          "name": "John Yates"
+        },
+        {
+          "name": "Jonah Barranda"
+        },
+        {
+          "name": "Mang Khai En"
+        },
+        {
+          "name": "Masalay Stroud"
+        },
+        {
+          "name": "Miles Clark",
+          "num": "19"
+        },
+        {
+          "name": "Sebastian Soto"
+        },
+        {
+          "name": "Simon Brewer"
+        },
+        {
+          "name": "Truett VonGunten"
+        }
+      ]
     },
     {
       "key": "u17",

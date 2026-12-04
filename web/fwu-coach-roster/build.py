@@ -63,26 +63,42 @@ def clean(v):
     return v[0].upper() + v[1:] if v else v
 
 
+def norm(s):
+    return re.sub(r"[^a-z]", "", (s or "").lower())
+
+
 def players_for(team):
-    """Players for one team: config override "team" wins, else the grad year that team maps to."""
+    """Who is on a team: the TeamSnap list in config ("roster") decides. A team without one
+    falls back to the SportsRecruits grad year, minus anyone on another team's TeamSnap list.
+    Uniform #: manual override, else TeamSnap, else SportsRecruits. Details come from SportsRecruits."""
     by_grad = {t["grad"]: t["key"] for t in cfg["teams"]}
     raw = json.loads((DATA / "players.json").read_text())
     nums = {}
     for t in json.loads((DATA / "sr_team_numbers.json").read_text()).values():
         for p in t["players"]:
-            if p.get("num"):
+            if p.get("num") is not None and str(p["num"]) != "":
                 nums[p["sr"]] = str(p["num"])
     ov = cfg.get("overrides", {})
-    out, seen = [], set()
+    roster = {norm(r["name"]): r for r in team.get("roster", [])}
+    elsewhere = {norm(r["name"]) for t in cfg["teams"] if t["key"] != team["key"] for r in t.get("roster", [])}
+    out, seen, found = [], set(), set()
     for p in raw:
         slug = p["sr"].rstrip("/").split("/")[-1]
         o = ov.get(slug, {})
-        # Team comes from the SportsRecruits grad year (or an override "team");
-        # an override "grad" only corrects the year shown, it never moves the player.
-        grad = clean(o.get("grad") or p["grad"])
-        if slug in seen or o.get("hide") or (o.get("team") or by_grad.get(clean(p["grad"]))) != team["key"]:
+        key = norm(o.get("name", p["name"]))
+        if slug in seen or key in found or o.get("hide"):
             continue
-        seen.add(slug)
+        if roster:
+            if key not in roster:
+                continue
+        elif key in elsewhere or (o.get("team") or by_grad.get(clean(p["grad"]))) != team["key"]:
+            continue
+        seen.add(slug); found.add(key)
+        grad = clean(o.get("grad") or p["grad"])
+        ts = str(roster.get(key, {}).get("num", ""))
+        sr_n = str(p.get("clubNum") or nums.get(p["sr"], ""))
+        if ts and sr_n and ts != sr_n:
+            print(f"  ! {p['name']}: TeamSnap #{ts} vs SportsRecruits #{sr_n} (using TeamSnap)")
         pos = "" if p["pos"] == p["name"] else p["pos"]
         pos = o.get("pos", pos)
         parts = [s.strip() for s in pos.split(",") if s.strip() in POS]
@@ -90,7 +106,7 @@ def players_for(team):
         if hs.lower() in ("high school team",):
             hs = ""
         out.append({
-            "n": str(o.get("num") or p.get("clubNum") or nums.get(p["sr"], "")),
+            "n": str(o.get("num") or ts or sr_n),
             "name": o.get("name", p["name"]),
             "grad": grad,
             "pos": " / ".join(POS[x][1] for x in parts),
@@ -104,6 +120,9 @@ def players_for(team):
             "photo": save_image(p.get("photo", ""), f"p-{slug}.jpg", 240) if p.get("photo") else "",
             "email": o.get("email", ""),
         })
+    for k, r in roster.items():
+        if k not in found:
+            print(f"  ! {r['name']} is on TeamSnap but has no SportsRecruits profile match: add an override")
     out.sort(key=lambda x: (x["n"] == "", int(x["n"]) if x["n"].isdigit() else 0, x["name"]))
     return out
 
