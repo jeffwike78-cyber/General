@@ -144,7 +144,7 @@ dialog p{color:var(--mute);margin:8px 0 14px}
 <div class="w hero"><div class="nm" id="nm"></div></div>
 
 <div class="find"><div class="w">
-<label class="q" for="q"><span>#</span><input id="q" autocomplete="off" inputmode="text" placeholder="Jersey # or name" aria-label="Find a player by jersey number or name"></label>
+<label class="q" for="q"><span>#</span><input id="q" autocomplete="off" inputmode="text" placeholder="Uniform # or name" aria-label="Find a player by uniform number or name"></label>
 <div class="chips" id="chips"></div>
 <span class="msg" id="msg" role="status"></span>
 <span class="cnt" id="cnt"></span>
@@ -227,7 +227,7 @@ function squad(){const P=T.players;
  $('sqh').textContent=`${T.age} squad`;
  const withN=P.filter(p=>p.n).length;
  const G=[...new Set(P.map(p=>p.grad).filter(Boolean))].sort();
- $('sqs').textContent=`${G.length?'Class of '+G.join(' & ')+' · ':''}${P.length} players${withN<P.length?` · ${withN} jersey numbers confirmed`:''} · tap ★ to save players to follow up on`;
+ $('sqs').textContent=`${G.length?'Class of '+G.join(' & ')+' · ':''}${P.length} players${withN<P.length?` · ${withN} uniform numbers confirmed`:''} · tap ★ to save players to follow up on`;
  $('squad').innerHTML=P.length?P.map(p=>`<article class="pl" id="${T.key}-p${esc(p.n||ini(p.name))}" data-g="${esc(p.g)}" data-n="${esc(p.n)}" data-name="${esc(p.name.toLowerCase())}" data-sr="${esc(p.sr)}">
  <button class="st" type="button" aria-pressed="${stars.has(p.sr)}" aria-label="Star ${esc(p.name)}">${stars.has(p.sr)?'★':'☆'}</button>
  <div class="ph">${p.photo?`<img src="${esc(p.photo)}" alt="" loading="lazy">`:`<div class="ini">${esc(ini(p.name))}</div>`}${p.n?`<span class="no">${esc(p.n)}</span>`:''}</div>
@@ -247,7 +247,7 @@ function games(){const tzNote=sameTz?'':` · times also shown in your time zone`
   `<li style="grid-template-columns:1fr"><a class="b" href="${esc(T.tracker)}" target="_blank" rel="noopener">Live scores and standings on MLS NEXT Tracker</a></li>`}
 
 function contact(){const S=D.staff.filter(s=>!s.team||s.team===T.key);
- $('ct').innerHTML=S.map(s=>`<div class="cc"><h3>${esc(s.name)}</h3><p>${esc(s.role)}</p>${s.email?`<p><a href="mailto:${esc(s.email)}">${esc(s.email)}</a></p>`:''}${s.phone?`<p><a href="tel:${esc(s.phone.replace(/[^0-9+]/g,''))}">${esc(s.phone)}</a></p>`:''}</div>`).join('')+
+ $('ct').innerHTML=S.map(s=>`<div class="cc"><h3>${esc(s.name)}</h3><p>${s.role.split(/,\s*/).map(esc).join('<br>')}</p>${s.email?`<p><a href="mailto:${esc(s.email)}">${esc(s.email)}</a></p>`:''}${s.phone?`<p><a href="tel:${esc(s.phone.replace(/[^0-9+]/g,''))}">${esc(s.phone)}</a></p>`:''}</div>`).join('')+
  `<div class="cc"><h3>${esc(D.club.name)}</h3><p>Fort Wayne, Indiana · MLS NEXT Great Lakes North</p><p><a href="${esc(D.club.website)}" target="_blank" rel="noopener">${esc(D.club.website.replace(/^https?:\/\/|\/$/g,''))}</a></p><p><a href="${esc(D.club.sportsrecruits)}" target="_blank" rel="noopener">All club players on SportsRecruits</a></p></div>`}
 
 function apply(){let c=0;for(const el of document.querySelectorAll('.pl')){const on=stars.has(el.dataset.sr);el.classList.toggle('on',on);const show=grp==='All'||(grp==='STAR'?on:el.dataset.g===grp);el.hidden=!show;if(show)c++}
