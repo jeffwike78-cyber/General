@@ -63,7 +63,9 @@ def clean(v):
     return v[0].upper() + v[1:] if v else v
 
 
-def players_for(grad):
+def players_for(team):
+    """Players for one team: config override "team" wins, else the grad year that team maps to."""
+    by_grad = {t["grad"]: t["key"] for t in cfg["teams"]}
     raw = json.loads((DATA / "players.json").read_text())
     nums = {}
     for t in json.loads((DATA / "sr_team_numbers.json").read_text()).values():
@@ -75,7 +77,10 @@ def players_for(grad):
     for p in raw:
         slug = p["sr"].rstrip("/").split("/")[-1]
         o = ov.get(slug, {})
-        if slug in seen or (o.get("grad") or p["grad"]) != grad or o.get("hide"):
+        # Team comes from the SportsRecruits grad year (or an override "team");
+        # an override "grad" only corrects the year shown, it never moves the player.
+        grad = clean(o.get("grad") or p["grad"])
+        if slug in seen or o.get("hide") or (o.get("team") or by_grad.get(clean(p["grad"]))) != team["key"]:
             continue
         seen.add(slug)
         pos = "" if p["pos"] == p["name"] else p["pos"]
@@ -87,6 +92,7 @@ def players_for(grad):
         out.append({
             "n": str(o.get("num") or p.get("clubNum") or nums.get(p["sr"], "")),
             "name": o.get("name", p["name"]),
+            "grad": grad,
             "pos": " / ".join(POS[x][1] for x in parts),
             "g": POS[parts[0]][1] if parts else "",
             "ht": clean(o.get("ht", p.get("ht", ""))),
@@ -148,9 +154,9 @@ def main():
     for t in cfg["teams"]:
         print("team", t["age"])
         games, group = games_for(t["age"])
-        teams.append({**t, "group": group, "games": games, "players": players_for(t["grad"]),
+        teams.append({**t, "group": group, "games": games, "players": players_for(t),
                       "tracker": f"https://mlsnexttracker.com/fest/{t['key']}/{cfg['event']['division']}/{trk}",
-                      "url": f"{cfg['base_url']}{t['key']}/"})
+                      "url": f"{cfg['base_url']}{t['key']}/", "pdf": f"/{t['key']}/FWU-{t['age']}-roster.pdf"})
     data = {"club": cfg["club"], "event": cfg["event"], "staff": cfg.get("staff", []), "support": cfg.get("support", {}),
             "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "teams": teams}
     blob = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")

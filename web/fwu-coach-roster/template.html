@@ -73,7 +73,17 @@ h2{font-size:30px;font-weight:800;margin:0 0 4px;line-height:1.05}
 .sub{color:var(--mute);margin:0 0 14px;font-size:15px}
 .squad{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:10px}
 .pl{display:grid;grid-template-columns:76px minmax(0,1fr);grid-template-rows:auto auto;column-gap:14px;background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:12px;transition:box-shadow .25s}
+.pl{position:relative}
 .pl[hidden]{display:none}
+.st{position:absolute;top:6px;right:6px;width:44px;height:44px;display:grid;place-items:center;border:0;background:transparent;color:var(--mute);font-size:26px;line-height:1;cursor:pointer;border-radius:10px}
+.st[aria-pressed=true]{color:var(--lime)}
+.st:focus-visible{outline:2px solid var(--lime)}
+.pl h3{padding-right:40px}
+.pl.on{border-color:color-mix(in srgb,var(--lime) 55%,var(--line))}
+.chip.sc{color:var(--lime)}
+.chip.sc[aria-pressed=true]{background:var(--lime);color:var(--lime-ink);border-color:var(--lime)}
+.mst{display:none}
+.mst.show{display:inline-flex}
 .pl.hit{box-shadow:0 0 0 3px var(--lime)}
 .ph{position:relative;width:76px;height:76px;grid-row:span 2}
 .ph img,.ph .ini{width:76px;height:76px;border-radius:12px;object-fit:cover;background:var(--s2)}
@@ -137,6 +147,7 @@ dialog p{color:var(--mute);margin:8px 0 14px}
 <div class="chips" id="chips"></div>
 <span class="msg" id="msg" role="status"></span>
 <span class="cnt" id="cnt"></span>
+<button class="b pri mst" id="mst" type="button">Email starred</button>
 </div></div>
 
 <div class="w">
@@ -188,7 +199,11 @@ $('tabs').innerHTML=D.teams.map(T=>{const n=nextOf(T);const sub=n?`${fDay.format
 
 let T=null,grp='All';
 const groups=['All','GK','DEF','MID','FWD'];
-$('chips').innerHTML=groups.map(g=>`<button class="chip" type="button" data-g="${g}" aria-pressed="${g==='All'}">${g==='All'?'All':g}</button>`).join('');
+const SK='fwu-stars';let stars=new Set();try{stars=new Set(JSON.parse(localStorage.getItem(SK)||'[]'))}catch(e){}
+const saveStars=()=>{try{localStorage.setItem(SK,JSON.stringify([...stars]))}catch(e){}};
+function chips(){const n=T?T.players.filter(p=>stars.has(p.sr)).length:0;
+ $('chips').innerHTML=groups.map(g=>`<button class="chip" type="button" data-g="${g}" aria-pressed="${g===grp}">${g}</button>`).join('')+
+ `<button class="chip sc" type="button" data-g="STAR" aria-pressed="${grp==='STAR'}" aria-label="Starred players, ${n}">★ ${n||''}</button>`}
 
 function ics(g){const s=new Date(g.t),e=new Date(Date.parse(g.t)+LEN),z=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
  const body=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//FWU Coach Roster//EN','BEGIN:VEVENT',`UID:${T.key}-${z(s)}@fwu-roster`,`DTSTAMP:${z(new Date())}`,`DTSTART:${z(s)}`,`DTEND:${z(e)}`,`SUMMARY:FW United ${T.age} vs ${g.opp}`,`LOCATION:${g.field}`,`DESCRIPTION:Roster: ${T.url}`,'END:VEVENT','END:VCALENDAR'].join('\r\n');
@@ -210,13 +225,15 @@ function hero(){const g=nextOf(T);const el=$('nm');
 function squad(){const P=T.players;
  $('sqh').textContent=`${T.age} squad`;
  const withN=P.filter(p=>p.n).length;
- $('sqs').textContent=`Class of ${T.grad} · ${P.length} players${withN<P.length?` · ${withN} jersey numbers confirmed`:''}`;
- $('squad').innerHTML=P.length?P.map(p=>`<article class="pl" id="${T.key}-p${esc(p.n||ini(p.name))}" data-g="${esc(p.g)}" data-n="${esc(p.n)}" data-name="${esc(p.name.toLowerCase())}">
+ const G=[...new Set(P.map(p=>p.grad).filter(Boolean))].sort();
+ $('sqs').textContent=`${G.length?'Class of '+G.join(' & ')+' · ':''}${P.length} players${withN<P.length?` · ${withN} jersey numbers confirmed`:''} · tap ★ to save players to follow up on`;
+ $('squad').innerHTML=P.length?P.map(p=>`<article class="pl" id="${T.key}-p${esc(p.n||ini(p.name))}" data-g="${esc(p.g)}" data-n="${esc(p.n)}" data-name="${esc(p.name.toLowerCase())}" data-sr="${esc(p.sr)}">
+ <button class="st" type="button" aria-pressed="${stars.has(p.sr)}" aria-label="Star ${esc(p.name)}">${stars.has(p.sr)?'★':'☆'}</button>
  <div class="ph">${p.photo?`<img src="${esc(p.photo)}" alt="" loading="lazy">`:`<div class="ini">${esc(ini(p.name))}</div>`}${p.n?`<span class="no">${esc(p.n)}</span>`:''}</div>
  <div><h3>${p.n?`<span class="sr">Number ${esc(p.n)}, </span>`:''}${esc(p.name)}</h3>
- <p class="ln">${[p.pos&&`<b>${esc(p.pos)}</b>`,`Class of ${esc(T.grad)}`,p.ht&&esc(p.ht),p.foot&&`${esc(p.foot)} foot`].filter(Boolean).join(' · ')}</p>
+ <p class="ln">${[p.pos&&`<b>${esc(p.pos)}</b>`,p.grad&&`Class of ${esc(p.grad)}`,p.ht&&esc(p.ht),p.foot&&`${esc(p.foot)} foot`].filter(Boolean).join(' · ')}</p>
  ${p.hs||p.home?`<p class="ln">${[p.hs,p.home].filter(Boolean).map(esc).join(' · ')}</p>`:''}</div>
- <div class="pa"><a class="b pri" href="${esc(p.sr)}" target="_blank" rel="noopener">SportsRecruits profile</a>${p.video?`<a class="b" href="${esc(p.sr)}#film" target="_blank" rel="noopener">Film</a>`:''}${p.email?`<a class="b" href="mailto:${esc(p.email)}">Email</a>`:''}</div>
+ <div class="pa"><a class="b pri" href="${esc(p.sr)}" target="_blank" rel="noopener">SportsRecruits profile</a>${p.video?`<a class="b" href="${esc(p.sr)}#film" target="_blank" rel="noopener">Film</a>`:''}<button class="b em" type="button" data-sr="${esc(p.sr)}">Email details</button>${p.email?`<a class="b" href="mailto:${esc(p.email)}">Email player</a>`:''}</div>
  </article>`).join(''):'<p class="empty">Roster coming from the club. Check back shortly.</p>';
  apply()}
 
@@ -232,12 +249,13 @@ function contact(){const S=D.staff.filter(s=>!s.team||s.team===T.key);
  $('ct').innerHTML=S.map(s=>`<div class="cc"><h3>${esc(s.name)}</h3><p>${esc(s.role)}</p>${s.email?`<p><a href="mailto:${esc(s.email)}">${esc(s.email)}</a></p>`:''}${s.phone?`<p><a href="tel:${esc(s.phone.replace(/[^0-9+]/g,''))}">${esc(s.phone)}</a></p>`:''}</div>`).join('')+
  `<div class="cc"><h3>${esc(D.club.name)}</h3><p>Fort Wayne, Indiana · MLS NEXT Great Lakes North</p><p><a href="${esc(D.club.website)}" target="_blank" rel="noopener">${esc(D.club.website.replace(/^https?:\/\/|\/$/g,''))}</a></p><p><a href="${esc(D.club.sportsrecruits)}" target="_blank" rel="noopener">All club players on SportsRecruits</a></p></div>`}
 
-function apply(){let c=0;for(const el of document.querySelectorAll('.pl')){const show=grp==='All'||el.dataset.g===grp;el.hidden=!show;if(show)c++}
- $('cnt').textContent=`${c} player${c===1?'':'s'}`;for(const b of document.querySelectorAll('.chip'))b.setAttribute('aria-pressed',b.dataset.g===grp)}
+function apply(){let c=0;for(const el of document.querySelectorAll('.pl')){const on=stars.has(el.dataset.sr);el.classList.toggle('on',on);const show=grp==='All'||(grp==='STAR'?on:el.dataset.g===grp);el.hidden=!show;if(show)c++}
+ $('cnt').textContent=grp==='STAR'&&!c?'Tap ☆ on a player to star them':`${c} player${c===1?'':'s'}`;chips();
+ const n=T.players.filter(p=>stars.has(p.sr)).length;$('mst').classList.toggle('show',n>0);$('mst').textContent=`Email ${n} starred`}
 
 function show(k,push){T=D.teams.find(t=>t.key===k)||D.teams[0];grp='All';$('q').value='';$('msg').textContent='';
  for(const b of document.querySelectorAll('.tab'))b.setAttribute('aria-selected',b.dataset.k===T.key);
- document.title=`FW United ${T.age} Coach Roster`;hero();squad();games();contact();
+ document.title=`FW United ${T.age} Coach Roster`;hero();squad();games();contact();loadPdf();
  if(push&&location.pathname!=='/'+T.key+'/')history.replaceState(null,'','/'+T.key+'/')}
 
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)show(b.dataset.k,true)});
@@ -252,6 +270,33 @@ $('q').addEventListener('input',e=>{const v=e.target.value.trim().toLowerCase().
  if(hit.hidden){grp='All';apply()}
  hit.classList.add('hit');hit.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
  clearTimeout(hitT);hitT=setTimeout(()=>hit.classList.remove('hit'),6000)});
+
+
+// stars
+$('squad').addEventListener('click',e=>{const s=e.target.closest('.st');if(s){const sr=s.closest('.pl').dataset.sr;
+  if(stars.has(sr))stars.delete(sr);else stars.add(sr);saveStars();const on=stars.has(sr);s.setAttribute('aria-pressed',on);s.textContent=on?'★':'☆';apply();return}
+ const m=e.target.closest('.em');if(m)sendMail(T.players.filter(p=>p.sr===m.dataset.sr))});
+$('mst').addEventListener('click',()=>sendMail(T.players.filter(p=>stars.has(p.sr))));
+
+// email details (+ roster PDF attached where the phone allows it)
+let pdf=null,pdfKey='';
+function loadPdf(){if(!T.pdf||pdfKey===T.key)return;pdfKey=T.key;pdf=null;const k=T.key;
+ fetch(T.pdf).then(r=>r.ok?r.blob():null).then(b=>{if(b&&T.key===k)pdf=new File([b],T.pdf.split('/').pop(),{type:'application/pdf'})}).catch(()=>{})}
+const abs=u=>new URL(u,location.origin).href;
+function card(p){return [`${p.n?'#'+p.n+' ':''}${p.name}`,
+ [p.pos,p.grad&&`Class of ${p.grad}`,p.ht,p.foot&&`${p.foot} foot`].filter(Boolean).join(' · '),
+ [p.hs,p.home].filter(Boolean).join(' · '),
+ `SportsRecruits: ${p.sr}`,p.video?`Film: ${p.sr}#film`:''].filter(Boolean).join('\n')}
+function body(P,withPdfLink){const S=D.staff||[];
+ return [`FW United ${T.age} · ${D.event.title} · ${D.event.place}`,'',P.map(card).join('\n\n'),'',
+  'GAMES (Arizona time)',...T.games.map(g=>`${fDay.format(new Date(g.t))} ${fTime.format(new Date(g.t))} vs ${g.opp} · ${g.field}`),'',
+  'CLUB CONTACT',...S.map(s=>[s.name,s.role,s.phone,s.email].filter(Boolean).join(' · ')),'',
+  `Full ${T.age} roster: ${T.url}`,withPdfLink&&T.pdf?`Roster PDF: ${abs(T.pdf)}`:''].filter(x=>x!==false).join('\n').replace(/\n{3,}/g,'\n\n')}
+async function sendMail(P){if(!P.length)return;
+ const subj=P.length===1?`FW United ${T.age}: ${P[0].name}${P[0].n?' #'+P[0].n:''}${P[0].grad?' (Class of '+P[0].grad+')':''}`:`FW United ${T.age}: ${P.length} players to follow up`;
+ if(pdf&&navigator.canShare&&navigator.canShare({files:[pdf]})){
+  try{await navigator.share({title:subj,text:body(P,false),files:[pdf]});return}catch(e){if(e.name==='AbortError')return}}
+ location.href=`mailto:?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body(P,true))}`}
 
 // support dialog
 const SUP=D.support||{};let amt=10;
