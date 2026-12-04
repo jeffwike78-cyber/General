@@ -29,6 +29,14 @@
   ],
   "staff": [
     {
+      "name": "Bobby Poursinidis",
+      "role": "Director of Coaching & Operations, Fort Wayne United FC",
+      "email": "bobbyp@fwunitedfc.com",
+      "phone": "260-515-1191",
+      "team": "",
+      "primary": true
+    },
+    {
       "name": "Ola Ladapo",
       "role": "MLS NEXT Academy U17 & U19 Head Coach",
       "email": "",

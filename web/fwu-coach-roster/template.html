@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0d100e">
 <title>FW United Coach Roster</title>
-<link rel="icon" href="img/crest.png">
+<link rel="icon" href="/img/crest.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Libre+Franklin:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -122,7 +122,7 @@ dialog p{color:var(--mute);margin:8px 0 14px}
 </head>
 <body>
 <header class="top"><div class="w">
-<img class="crest" src="img/crest.png" alt="Fort Wayne United FC crest">
+<img class="crest" src="/img/crest.png" alt="Fort Wayne United FC crest">
 <div><h1>Fort Wayne United FC</h1><p id="evline">College coach roster · MLS NEXT Fest</p></div>
 <button class="sup" id="supbtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg><span>Support this page</span></button>
 </div>
@@ -201,7 +201,7 @@ function hero(){const g=nextOf(T);const el=$('nm');
  const cd=st==='live'?'Live now':ms<36e5?`${Math.max(1,Math.round(ms/6e4))} min`:ms<864e5?`${Math.floor(ms/36e5)}h ${Math.round(ms%36e5/6e4)}m`:`${Math.round(ms/864e5)} days`;
  el.innerHTML=`<div>
  <div class="lab">${st==='live'?'Playing now':'Next match'} · ${esc(T.age)} ${esc(D.event.division_label)} · ${esc(T.group)}</div>
- <div class="vs"><div class="side"><img class="logo" src="img/crest.png" alt="">FW United</div><div class="x">vs</div><div class="side r">${esc(g.opp)}${g.logo?`<img class="logo" src="${esc(g.logo)}" alt="">`:''}</div></div>
+ <div class="vs"><div class="side"><img class="logo" src="/img/crest.png" alt="">FW United</div><div class="x">vs</div><div class="side r">${esc(g.opp)}${g.logo?`<img class="logo" src="${esc(g.logo)}" alt="">`:''}</div></div>
  <div class="when">${fDay.format(d)} · ${fTime.format(d)}<small>Arizona time${esc(yourTime(d))}</small></div>
  <div class="where">${esc(g.field)}</div>
  <div class="acts"><a class="b pri" href="${maps(g.field)}" target="_blank" rel="noopener">Directions</a><a class="b" href="${ics(g)}" download="fwu-${T.key}.ics">Add to calendar</a><a class="b" href="#games">All games</a></div></div>
@@ -238,7 +238,7 @@ function apply(){let c=0;for(const el of document.querySelectorAll('.pl')){const
 function show(k,push){T=D.teams.find(t=>t.key===k)||D.teams[0];grp='All';$('q').value='';$('msg').textContent='';
  for(const b of document.querySelectorAll('.tab'))b.setAttribute('aria-selected',b.dataset.k===T.key);
  document.title=`FW United ${T.age} Coach Roster`;hero();squad();games();contact();
- if(push&&location.hash!=='#'+T.key)history.replaceState(null,'','#'+T.key)}
+ if(push&&location.pathname!=='/'+T.key+'/')history.replaceState(null,'','/'+T.key+'/')}
 
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)show(b.dataset.k,true)});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;grp=b.dataset.g;apply()});
@@ -269,8 +269,9 @@ $('supbtn').addEventListener('click',open);$('supbtn2').addEventListener('click'
 $('dlgx').addEventListener('click',()=>$('dlg').close());
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
 
-const pick=()=>{const h=location.hash.slice(1);if(D.teams.some(t=>t.key===h))return h;
- const up=D.teams.map(t=>[t.key,nextOf(t)]).filter(x=>x[1]).sort((a,b)=>Date.parse(a[1].t)-Date.parse(b[1].t));return up.length?up[0][0]:D.teams[0].key};
+const pick=()=>{const ok=k=>D.teams.some(t=>t.key===k);
+ const p=(location.pathname.match(/\/(u\d+)\/?$/i)||[])[1];if(p&&ok(p.toLowerCase()))return p.toLowerCase();
+ const h=location.hash.slice(1);if(ok(h))return h;return D.teams[0].key};
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(D.teams.some(t=>t.key===h)&&(!T||T.key!==h))show(h,false)});
 show(pick(),false);
 }

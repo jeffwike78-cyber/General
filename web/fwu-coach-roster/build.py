@@ -50,7 +50,7 @@ def save_image(url, name, size, square=True):
             bg = Image.new("RGB", im.size, (20, 24, 21)); bg.paste(im, mask=im.split()[3]); bg.save(out, quality=82)
         else:
             im.save(out, optimize=True)
-    return "img/" + name
+    return "/img/" + name
 
 
 POS = {"Goalkeeper": ("GK", "GK"), "Defense": ("D", "DEF"), "Midfield": ("M", "MID"), "Forward": ("F", "FWD")}
@@ -150,15 +150,19 @@ def main():
         games, group = games_for(t["age"])
         teams.append({**t, "group": group, "games": games, "players": players_for(t["grad"]),
                       "tracker": f"https://mlsnexttracker.com/fest/{t['key']}/{cfg['event']['division']}/{trk}",
-                      "url": f"{cfg['base_url']}#{t['key']}"})
+                      "url": f"{cfg['base_url']}{t['key']}/"})
     data = {"club": cfg["club"], "event": cfg["event"], "staff": cfg.get("staff", []), "support": cfg.get("support", {}),
             "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "teams": teams}
     blob = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
-    (SITE / "index.html").write_text((ROOT / "template.html").read_text().replace("/*__DATA__*/null", blob))
+    html = (ROOT / "template.html").read_text().replace("/*__DATA__*/null", blob)
+    (SITE / "index.html").write_text(html)
+    for t in teams:  # one real page per team, so each QR opens its own squad
+        (SITE / t["key"]).mkdir(exist_ok=True)
+        (SITE / t["key"] / "index.html").write_text(html)
     ptpl = (ROOT / "print_template.html").read_text()
     for t in teams:
-        page = ptpl.replace("/*__DATA__*/null", json.dumps({"team": t, "club": cfg["club"], "event": cfg["event"]}, ensure_ascii=False).replace("</", "<\\/"))
-        page = page.replace("<!--QR-->", qr_svg(t["url"])).replace("img/", "../site/img/")
+        page = ptpl.replace("/*__DATA__*/null", json.dumps({"team": t, "club": cfg["club"], "event": cfg["event"], "staff": cfg.get("staff", [])}, ensure_ascii=False).replace("</", "<\\/"))
+        page = page.replace("<!--QR-->", qr_svg(t["url"])).replace("/img/", "../site/img/").replace('"img/', '"../site/img/')
         (PRINT / f"{t['key']}.html").write_text(page)
     for t in teams:
         print(f"  {t['age']}: {len(t['players'])} players, {sum(1 for p in t['players'] if p['n'])} with numbers, {len(t['games'])} games")
