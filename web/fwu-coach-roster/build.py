@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+"""Build the FW United college-coach roster site.
+
+Steps (all automatic):
+  1. Pull this week's games for every age group from the MLS NEXT Tracker feed.
+  2. Read player data from data/players.json (made by `node scrape_sr.js`).
+  3. Apply hand edits from config.json "overrides" (jersey numbers, positions, ...).
+  4. Download logos and player photos into site/img/.
+  5. Write site/index.html (the coach page) and print/<team>.html (QR sheets).
+
+Run:  python3 build.py            (use --offline to skip downloads)
+"""
+import json, re, subprocess, sys, hashlib
+from datetime import datetime, timezone
+from pathlib import Path
+from io import BytesIO
+
+from PIL import Image
+import qrcode
+
+ROOT = Path(__file__).resolve().parent
+SITE, IMG, PRINT, DATA = ROOT / "site", ROOT / "site" / "img", ROOT / "print", ROOT / "data"
+OFFLINE = "--offline" in sys.argv
+UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36"
+cfg = json.loads((ROOT / "config.json").read_text())
+
+
+def fetch(url):
+    return subprocess.run(["curl", "-sSL", "--max-time", "30", "-A", UA, url],
+                          check=True, capture_output=True).stdout
+
+
+def save_image(url, name, size, square=True):
+    """Download url, fit into size px, save as site/img/name. Returns relative path or ''."""
+    out = IMG / name
+    if not out.exists():
+        if OFFLINE or not url:
+            return ""
+        try:
+            im = Image.open(BytesIO(fetch(url)))
+        except Exception as e:  # unreadable image: skip it
+            print("  image skipped", url[:80], e)
+            return ""
+        im = im.convert("RGBA")
+        if square:  # centre-crop photos to a square
+            w, h = im.size; s = min(w, h)
+            im = im.crop(((w - s) // 2, max(0, (h - s) // 4), (w - s) // 2 + s, max(0, (h - s) // 4) + s))
+        im.thumbnail((size, size))
+        if name.endswith(".jpg"):
+            bg = Image.new("RGB", im.size, (20, 24, 21)); bg.paste(im, mask=im.split()[3]); bg.save(out, quality=82)
+        else:
+            im.save(out, optimize=True)
+    return "img/" + name
+
+
+POS = {"Goalkeeper": ("GK", "GK"), "Defense": ("D", "DEF"), "Midfield": ("M", "MID"), "Forward": ("F", "FWD")}
+
+
+def clean(v):
+    v = (v or "").strip()
+    if v in ("-", "–", "—"):
+        return ""
+    return v[0].upper() + v[1:] if v else v
+
+
+def players_for(grad):
+    raw = json.loads((DATA / "players.json").read_text())
+    nums = {}
+    for t in json.loads((DATA / "sr_team_numbers.json").read_text()).values():
+        for p in t["players"]:
+            if p.get("num"):
+                nums[p["sr"]] = str(p["num"])
+    ov = cfg.get("overrides", {})
+    out, seen = [], set()
+    for p in raw:
+        slug = p["sr"].rstrip("/").split("/")[-1]
+        o = ov.get(slug, {})
+        if slug in seen or (o.get("grad") or p["grad"]) != grad or o.get("hide"):
+            continue
+        seen.add(slug)
+        pos = "" if p["pos"] == p["name"] else p["pos"]
+        pos = o.get("pos", pos)
+        parts = [s.strip() for s in pos.split(",") if s.strip() in POS]
+        hs = re.sub(r"\s+", " ", p.get("hs", "")).strip()
+        if hs.lower() in ("high school team",):
+            hs = ""
+        out.append({
+            "n": str(o.get("num") or p.get("clubNum") or nums.get(p["sr"], "")),
+            "name": o.get("name", p["name"]),
+            "pos": " / ".join(POS[x][1] for x in parts),
+            "g": POS[parts[0]][1] if parts else "",
+            "ht": clean(o.get("ht", p.get("ht", ""))),
+            "foot": {"R": "Right", "L": "Left"}.get(o.get("foot", p.get("foot", "")), ""),
+            "hs": o.get("hs", hs),
+            "home": clean(o.get("home", p.get("home", ""))),
+            "sr": p["sr"],
+            "video": bool(p.get("video")),
+            "photo": save_image(p.get("photo", ""), f"p-{slug}.jpg", 240) if p.get("photo") else "",
+            "email": o.get("email", ""),
+        })
+    out.sort(key=lambda x: (x["n"] == "", int(x["n"]) if x["n"].isdigit() else 0, x["name"]))
+    return out
+
+
+def games_for(age):
+    path = DATA / f"tracker_{age}.json"
+    if not OFFLINE:
+        path.write_bytes(fetch(f"https://mlsnexttracker.com/api/fest?age={age}&division={cfg['event']['division']}"))
+    d = json.loads(path.read_text())
+    me, games, group = cfg["club"]["tracker_name"], [], ""
+    for b in d["brackets"]:
+        if b.get("nick") != cfg["event"]["division"]:
+            continue
+        for g in b.get("groups", []):
+            for m in g.get("matches", []):
+                if me not in (m.get("home"), m.get("away")):
+                    continue
+                group = group or (m.get("bracket") or "")
+                home = m["home"] == me
+                opp = m["away"] if home else m["home"]
+                ologo = m.get("awayLogo" if home else "homeLogo") or ""
+                lname = "o-" + hashlib.md5(opp.encode()).hexdigest()[:10] + ".png"
+                hs, as_ = m.get("homeScore"), m.get("awayScore")
+                games.append({
+                    "t": m["startTime"], "field": m.get("field", ""), "opp": opp,
+                    "logo": save_image(re.sub(r"&w=\d+&h=\d+", "&w=200&h=200", ologo), lname, 160, square=False) if ologo else "",
+                    "us": (hs if home else as_), "them": (as_ if home else hs),
+                    "stage": m.get("stage", ""),
+                })
+    games.sort(key=lambda x: x["t"])
+    return games, group
+
+
+def qr_svg(url):
+    q = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_Q, border=0, box_size=10)
+    q.add_data(url); q.make(fit=True)
+    m = q.get_matrix(); n = len(m)
+    rects = "".join(f'<rect x="{x}" y="{y}" width="1.02" height="1.02"/>' for y, row in enumerate(m) for x, v in enumerate(row) if v)
+    return f'<svg viewBox="0 0 {n} {n}" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><g fill="#111">{rects}</g></svg>'
+
+
+def main():
+    IMG.mkdir(parents=True, exist_ok=True); PRINT.mkdir(exist_ok=True)
+    crest = Image.open(DATA / "crest_src.png").convert("RGBA")
+    bbox = crest.getbbox(); crest = crest.crop(bbox); crest.thumbnail((360, 360)); crest.save(IMG / "crest.png", optimize=True)
+    trk = cfg["club"]["tracker_name"].lower().replace(" ", "-")
+    teams = []
+    for t in cfg["teams"]:
+        print("team", t["age"])
+        games, group = games_for(t["age"])
+        teams.append({**t, "group": group, "games": games, "players": players_for(t["grad"]),
+                      "tracker": f"https://mlsnexttracker.com/fest/{t['key']}/{cfg['event']['division']}/{trk}",
+                      "url": f"{cfg['base_url']}#{t['key']}"})
+    data = {"club": cfg["club"], "event": cfg["event"], "staff": cfg.get("staff", []), "support": cfg.get("support", {}),
+            "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "teams": teams}
+    blob = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    (SITE / "index.html").write_text((ROOT / "template.html").read_text().replace("/*__DATA__*/null", blob))
+    ptpl = (ROOT / "print_template.html").read_text()
+    for t in teams:
+        page = ptpl.replace("/*__DATA__*/null", json.dumps({"team": t, "club": cfg["club"], "event": cfg["event"]}, ensure_ascii=False).replace("</", "<\\/"))
+        page = page.replace("<!--QR-->", qr_svg(t["url"])).replace("img/", "../site/img/")
+        (PRINT / f"{t['key']}.html").write_text(page)
+    for t in teams:
+        print(f"  {t['age']}: {len(t['players'])} players, {sum(1 for p in t['players'] if p['n'])} with numbers, {len(t['games'])} games")
+    print("built", SITE / "index.html")
+
+
+if __name__ == "__main__":
+    main()

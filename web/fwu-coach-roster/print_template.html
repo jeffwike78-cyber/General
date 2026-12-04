@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FW United QR Sheet</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Libre+Franklin:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+@page{size:letter;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:#111;font:11pt/1.35 "Libre Franklin",Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pg{width:8.5in;height:11in;display:grid;grid-template-rows:auto auto 1fr auto;overflow:hidden}
+.band{background:#111;color:#fff;display:flex;align-items:center;gap:.25in;padding:.3in .45in;border-bottom:.12in solid #c7da30}
+.band img{height:1.15in;width:auto}
+.band h1{margin:0;font:800 34pt/1 "Barlow Condensed";letter-spacing:-.01em}
+.band p{margin:.06in 0 0;font:600 15pt/1.1 "Barlow Condensed";color:#c7da30;letter-spacing:.02em}
+.age{margin-left:auto;text-align:center;background:#c7da30;color:#111;border-radius:.12in;padding:.06in .18in;font:800 40pt/1 "Barlow Condensed"}
+.mid{display:grid;grid-template-columns:4.1in 1fr;gap:.35in;padding:.35in .45in .15in;align-items:center}
+.qr{border:.05in solid #111;border-radius:.16in;padding:.2in;background:#fff}
+.qr svg{width:100%;height:auto;display:block}
+.cta h2{margin:0;font:800 40pt/.95 "Barlow Condensed";letter-spacing:-.01em}
+.cta h2 span{background:#c7da30;padding:0 .06in}
+.cta p{margin:.14in 0 0;font-size:12.5pt;color:#333}
+.cta ul{margin:.14in 0 0;padding-left:.2in;font-size:12pt}
+.cta li{margin:.03in 0}
+.url{margin-top:.16in;font:600 10pt "Libre Franklin";color:#555;word-break:break-all}
+.lists{display:grid;grid-template-columns:2.6in 1fr;gap:.35in;padding:.1in .45in 0;min-height:0}
+h3{margin:0 0 .06in;font:800 16pt "Barlow Condensed";border-bottom:2px solid #111;padding-bottom:.03in}
+.g{display:grid;grid-template-columns:auto 1fr;gap:0 .12in;padding:.05in 0;border-bottom:1px solid #ddd;font-size:10pt}
+.g b{font:700 13pt/1.05 "Barlow Condensed";white-space:nowrap}
+.g small{color:#555}
+.sq{columns:2;column-gap:.3in;font-size:9.6pt}
+.r{display:grid;grid-template-columns:.34in 1fr auto;gap:.06in;break-inside:avoid;padding:.018in 0;border-bottom:1px solid #eee}
+.r .n{font:800 12pt/1.05 "Barlow Condensed";text-align:right}
+.r .p{color:#555;font-size:8.6pt}
+.foot{display:flex;justify-content:space-between;gap:.3in;padding:.12in .45in .22in;font-size:8.5pt;color:#555;border-top:1px solid #ddd;margin-top:.08in}
+</style>
+</head>
+<body>
+<div class="pg">
+<div class="band"><img src="img/crest.png" alt=""><div><h1 id="club">Fort Wayne United FC</h1><p id="ev"></p></div><div class="age" id="age"></div></div>
+<div class="mid">
+<div class="qr"><!--QR--></div>
+<div class="cta">
+<h2>College coaches, <span>scan&nbsp;here</span></h2>
+<p>Our full squad on your phone:</p>
+<ul><li>Every player's SportsRecruits profile and film</li><li>Find a player by jersey number</li><li>Positions, grad year, height, high school</li><li>Game times, fields and live scores</li></ul>
+<div class="url" id="url"></div>
+</div>
+</div>
+<div class="lists">
+<div><h3>Games · Arizona time</h3><div id="games"></div></div>
+<div><h3 id="sqh">Squad</h3><div class="sq" id="sq"></div></div>
+</div>
+<div class="foot"><span>Contact players through their SportsRecruits profile.</span><span id="upd"></span></div>
+</div>
+<script>
+{
+const D=/*__DATA__*/null,T=D.team;
+const $=id=>document.getElementById(id);
+const f=o=>new Intl.DateTimeFormat('en-US',{timeZone:'America/Phoenix',...o});
+$('ev').textContent=`${D.event.title} · ${T.group} · ${D.event.place}`;
+$('age').textContent=T.age;
+$('url').textContent=T.url;
+$('sqh').textContent=`${T.age} squad · Class of ${T.grad}`;
+$('games').innerHTML='';
+for(const g of T.games){const d=new Date(g.t),el=document.createElement('div');el.className='g';
+ const b=document.createElement('b');b.textContent=`${f({weekday:'short'}).format(d)} ${f({hour:'numeric',minute:'2-digit'}).format(d)}`;
+ const s=document.createElement('div');s.textContent='vs '+g.opp;const sm=document.createElement('small');sm.textContent=g.field.replace('Arizona Athletic Grounds','AZ Athletic Grounds');s.append(document.createElement('br'),sm);
+ el.append(b,s);$('games').append(el)}
+for(const p of T.players){const r=document.createElement('div');r.className='r';
+ const n=document.createElement('span');n.className='n';n.textContent=p.n?'#'+p.n:'';
+ const nm=document.createElement('span');nm.textContent=p.name;
+ const ps=document.createElement('span');ps.className='p';ps.textContent=p.pos||'';
+ r.append(n,nm,ps);$('sq').append(r)}
+$('upd').textContent='Roster as of '+f({month:'short',day:'numeric'}).format(new Date());
+}
+</script>
+</body>
+</html>

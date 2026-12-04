@@ -1,0 +1,31 @@
+{
+  "base_url": "https://claude.ai/artifact/DAcQ4XR4AkSaVapbHBqhjM",
+  "club": {
+    "name": "Fort Wayne United FC",
+    "short": "FW United",
+    "tracker_name": "Fort Wayne United FC",
+    "website": "https://fwunitedfc.com/",
+    "sportsrecruits": "https://my.sportsrecruits.com/organization/fort_wayne_united_fc",
+    "instagram": "https://www.instagram.com/fw_united_fc/"
+  },
+  "event": {
+    "title": "MLS NEXT Fest 2026",
+    "place": "Mesa, AZ",
+    "dates": "Dec 2–13, 2026",
+    "division": "adshowcase",
+    "division_label": "Academy Showcase"
+  },
+  "teams": [
+    {"key": "u15", "age": "U15", "grad": "2030"},
+    {"key": "u16", "age": "U16", "grad": "2029"},
+    {"key": "u17", "age": "U17", "grad": "2028"},
+    {"key": "u19", "age": "U19", "grad": "2027"}
+  ],
+  "staff": [],
+  "support": {
+    "venmo": "",
+    "paypal_donate_url": "",
+    "buymeacoffee": ""
+  },
+  "overrides": {}
+}
