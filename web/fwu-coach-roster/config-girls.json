@@ -1,0 +1,124 @@
+{
+  "base_url": "https://fwunited-girls-roster.netlify.app/",
+  "site_dir": "site-girls",
+  "print_dir": "print-girls",
+  "players_file": "girls_players.json",
+  "sr_numbers_file": "",
+  "club": {
+    "name": "Fort Wayne United FC",
+    "short": "FW United Girls",
+    "tracker_name": "Fort Wayne United FC",
+    "website": "https://fwunitedfc.com/",
+    "sportsrecruits": "https://my.sportsrecruits.com/organization/fort_wayne_united_fc",
+    "instagram": "https://www.instagram.com/fw_united_fc/",
+    "league_line": "Fort Wayne, Indiana · Girls Academy Aspire"
+  },
+  "event": {
+    "title": "Girls Academy Aspire",
+    "place": "",
+    "dates": "",
+    "division": "",
+    "division_label": "",
+    "league": "Girls Academy",
+    "tracker": false
+  },
+  "contact_note": "Contact the coach about any player. Players with a Player Profile can also be messaged through SportsRecruits (college coach login).",
+  "print_bullet1": "Player profiles and film",
+  "print_footer": "Contact the coach about any player.",
+  "teams": [
+    {
+      "key": "u17",
+      "age": "U17",
+      "grad": "",
+      "roster_source": "TeamSnap U17 GA Aspire, Dec 2026",
+      "matches": [],
+      "roster": [
+        {
+          "name": "Ali Bobay",
+          "num": "6"
+        },
+        {
+          "name": "Alyssa Jackson",
+          "num": "8"
+        },
+        {
+          "name": "Amalia Boersma",
+          "num": "10",
+          "sr": "amalia_boersma"
+        },
+        {
+          "name": "Anastasia Katris",
+          "num": "11"
+        },
+        {
+          "name": "Averyanna Forrester",
+          "num": "00",
+          "sr": "averyanna_forrester"
+        },
+        {
+          "name": "Brooke Pape",
+          "num": "13"
+        },
+        {
+          "name": "Chloe Wilson",
+          "num": "22"
+        },
+        {
+          "name": "Eden Rolf",
+          "num": "23",
+          "sr": "eden_rolf"
+        },
+        {
+          "name": "Evie Pepper",
+          "num": "3"
+        },
+        {
+          "name": "Hannah Schini",
+          "num": "12",
+          "sr": "hannah_schini"
+        },
+        {
+          "name": "Lola Crawford",
+          "num": "9",
+          "sr": "lola_crawford"
+        },
+        {
+          "name": "Maizey Geasey",
+          "num": "0",
+          "sr": "maizey_geasey"
+        },
+        {
+          "name": "Mckinley Morris",
+          "num": "19"
+        },
+        {
+          "name": "Natalie Hoeppner",
+          "num": "28",
+          "sr": "natalie_hoeppner"
+        },
+        {
+          "name": "Sydnie Liegl",
+          "num": "15",
+          "sr": "sydnie_liegl"
+        }
+      ]
+    }
+  ],
+  "staff": [
+    {
+      "name": "Lee Crawford",
+      "role": "Head Coach",
+      "email": "crawfolh@frontier.com",
+      "phone": "260-602-9312",
+      "team": "",
+      "primary": true
+    }
+  ],
+  "support": {
+    "venmo": "Jeff-Wike",
+    "paypal_donate_url": "https://www.paypal.com/qrcodes/p2pqrc/QNEPGDC54VY7U",
+    "buymeacoffee": "",
+    "stripe_link": ""
+  },
+  "overrides": {}
+}

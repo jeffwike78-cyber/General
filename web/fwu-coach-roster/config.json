@@ -1,0 +1,124 @@
+{
+  "base_url": "https://fwunited-coach-roster.netlify.app/",
+  "club": {
+    "name": "Fort Wayne United FC",
+    "short": "FW United",
+    "tracker_name": "Fort Wayne United FC",
+    "website": "https://fwunitedfc.com/",
+    "sportsrecruits": "https://my.sportsrecruits.com/organization/fort_wayne_united_fc",
+    "instagram": "https://www.instagram.com/fw_united_fc/",
+    "league_line": "Fort Wayne, Indiana · MLS NEXT Great Lakes North"
+  },
+  "event": {
+    "title": "MLS NEXT Fest 2026",
+    "place": "Mesa, AZ",
+    "dates": "Dec 2–13, 2026",
+    "division": "adshowcase",
+    "division_label": "Academy Showcase",
+    "league": "MLS NEXT",
+    "tracker": true
+  },
+  "teams": [
+    {
+      "key": "u19",
+      "age": "U19",
+      "grad": "2027",
+      "roster_source": "TeamSnap U19 MLS, Dec 4 2026",
+      "roster": [
+        {
+          "name": "Ali Kliko"
+        },
+        {
+          "name": "Boston Stansifer"
+        },
+        {
+          "name": "Caleb Wike"
+        },
+        {
+          "name": "Colson Boersma"
+        },
+        {
+          "name": "Connor McAfoose",
+          "num": "0"
+        },
+        {
+          "name": "Cooper Abel",
+          "num": "2"
+        },
+        {
+          "name": "Hudson Douglas",
+          "num": "11"
+        },
+        {
+          "name": "James Neebes",
+          "num": "21"
+        },
+        {
+          "name": "John Yates"
+        },
+        {
+          "name": "Jonah Barranda"
+        },
+        {
+          "name": "Mang Khai En"
+        },
+        {
+          "name": "Masalay Stroud"
+        },
+        {
+          "name": "Miles Clark",
+          "num": "19"
+        },
+        {
+          "name": "Sebastian Soto"
+        },
+        {
+          "name": "Simon Brewer"
+        },
+        {
+          "name": "Truett VonGunten"
+        }
+      ]
+    }
+  ],
+  "staff": [
+    {
+      "name": "Bobby Poursinidis",
+      "role": "Director of Coaching & Operations, Fort Wayne United FC",
+      "email": "bobbyp@fwunitedfc.com",
+      "phone": "260-515-1191",
+      "team": "",
+      "primary": true
+    },
+    {
+      "name": "Ola Ladapo",
+      "role": "MLS NEXT Academy U17 & U19 Head Coach",
+      "email": "ooladapo@manchester.edu",
+      "phone": "",
+      "team": ""
+    }
+  ],
+  "support": {
+    "venmo": "Jeff-Wike",
+    "paypal_donate_url": "https://www.paypal.com/qrcodes/p2pqrc/QNEPGDC54VY7U",
+    "buymeacoffee": "",
+    "stripe_link": ""
+  },
+  "overrides": {
+    "colson_boersma": {
+      "grad": "2028"
+    },
+    "johnny_yates": {
+      "grad": "2028"
+    },
+    "mang_khai_en": {
+      "grad": "2028"
+    },
+    "miles_clark8": {
+      "grad": "2028"
+    },
+    "simon_brewer": {
+      "grad": "2028"
+    }
+  }
+}

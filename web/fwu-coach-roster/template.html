@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d100e">
+<title>FW United Coach Roster</title>
+<link rel="icon" href="/img/crest.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Libre+Franklin:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE sideline tool for college coaches: fast, dense, confident, phone first
+   IDEA the club's matchday programme crossed with the Fest Tracker: dark ground, condensed type, lime kit accent
+   PICTURE the next-match card (crests, kickoff, field) then the squad sheet with jersey badges and faces
+   COLOUR charcoal ground, lime #C7DA30 from the griffins, silver from the shield, white ink
+   TYPE Barlow Condensed for numbers and titles + Libre Franklin for text
+   LAYOUT top bar / age tabs / next match / sticky finder / squad grid / games / contact / footer */
+:root{color-scheme:dark;--bg:#0d100e;--s1:#151a16;--s2:#1c221d;--line:#2a322b;--ink:#f3f5ef;--mute:#a2ab9f;--lime:#c7da30;--lime-ink:#11140a;--silver:#c9ccce;--red:#ff6b5e}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:150px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+img{max-width:100%;display:block}
+.w{max-width:1180px;margin:0 auto;padding-inline:max(4vw,16px)}
+.cond,h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:-.005em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.top{border-bottom:1px solid var(--line);background:linear-gradient(180deg,#141a15,var(--bg))}
+.top .w{display:flex;align-items:center;gap:14px;padding-block:14px}
+.crest{width:64px;height:auto;flex:none}
+.top h1{margin:0;font-size:clamp(26px,4.4vw,40px);line-height:1;font-weight:800;text-transform:none}
+.top p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.sup{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:8px;background:transparent;border:1px solid var(--lime);color:var(--lime);border-radius:999px;padding:0 14px;min-height:40px;font:600 14px "Libre Franklin";cursor:pointer}
+.sup svg{width:18px;height:18px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-block:14px 4px;scrollbar-width:none}
+.tab{flex:1 1 0;min-width:72px;background:var(--s1);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:8px 14px;text-align:left;cursor:pointer;font:500 13px "Libre Franklin"}
+.tab b{display:block;font:800 26px/1 "Barlow Condensed"}
+.tab span{color:var(--mute)}
+.tab[aria-selected=true]{background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}
+.tab[aria-selected=true] span{color:#3a4210}
+.hero{padding-block:14px 6px}
+.nm{background:radial-gradient(120% 140% at 100% 0%,#26301f 0%,var(--s1) 55%);border:1px solid var(--line);border-radius:16px;padding:18px clamp(16px,3vw,28px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center}
+.nm .lab{font:700 15px "Barlow Condensed";color:var(--lime);text-transform:uppercase;letter-spacing:.06em}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;margin:12px 0}
+.side{display:flex;align-items:center;gap:10px;font-weight:600;font-size:16px;line-height:1.2}
+.side.r{justify-content:flex-end;text-align:right}
+.logo{width:54px;height:54px;object-fit:contain;flex:none;background:#fff;border-radius:50%;padding:4px}
+.vs .x{font:700 18px "Barlow Condensed";color:var(--mute)}
+.score{font:800 40px/1 "Barlow Condensed";color:var(--ink)}
+.when{font:800 clamp(30px,5vw,44px)/1 "Barlow Condensed"}
+.when small{font:500 15px "Libre Franklin";color:var(--mute);display:block;margin-top:6px}
+.where{color:var(--mute);font-size:15px;margin-top:6px}
+.cd{font:800 clamp(34px,6vw,56px)/1 "Barlow Condensed";color:var(--lime);text-align:right;white-space:nowrap}
+.cd small{display:block;font:500 13px "Libre Franklin";color:var(--mute);margin-top:4px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--s2);color:var(--ink);text-decoration:none;font:600 14px "Libre Franklin";cursor:pointer;white-space:nowrap}
+.b:hover{border-color:var(--silver)}
+.b.pri{background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}
+.b:focus-visible,.tab:focus-visible,.chip:focus-visible,.sup:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.find{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin-top:12px}
+.find .w{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-block:10px}
+.q{display:flex;align-items:center;gap:4px;border:2px solid var(--silver);border-radius:12px;height:46px;padding-left:12px;background:var(--s1);flex:0 1 220px}
+.q:focus-within{border-color:var(--lime)}
+.q span{font:800 22px "Barlow Condensed";color:var(--lime)}
+.q input{border:0;outline:0;background:transparent;color:var(--ink);font:600 17px "Libre Franklin";width:100%;height:100%}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{height:40px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--s1);color:var(--ink);font:600 14px "Libre Franklin";cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cnt{margin-left:auto;color:var(--mute);font-size:14px;white-space:nowrap}
+.msg{color:var(--lime);font-weight:600;font-size:14px}
+section{padding-block:22px}
+h2{font-size:30px;font-weight:800;margin:0 0 4px;line-height:1.05}
+.sub{color:var(--mute);margin:0 0 14px;font-size:15px}
+.squad{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:10px}
+.pl{display:grid;grid-template-columns:76px minmax(0,1fr);grid-template-rows:auto auto;column-gap:14px;background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:12px;transition:box-shadow .25s}
+.pl{position:relative}
+.pl[hidden]{display:none}
+.st{position:absolute;top:6px;right:6px;width:44px;height:44px;display:grid;place-items:center;border:0;background:transparent;color:var(--mute);font-size:26px;line-height:1;cursor:pointer;border-radius:10px}
+.st[aria-pressed=true]{color:var(--lime)}
+.st:focus-visible{outline:2px solid var(--lime)}
+.pl h3{padding-right:40px}
+.pl.on{border-color:color-mix(in srgb,var(--lime) 55%,var(--line))}
+.chip.sc{color:var(--lime)}
+.chip.sc[aria-pressed=true]{background:var(--lime);color:var(--lime-ink);border-color:var(--lime)}
+.mst{display:none}
+.mst.show{display:inline-flex}
+.pl.hit{box-shadow:0 0 0 3px var(--lime)}
+.ph{position:relative;width:76px;height:76px}
+.ph img,.ph .ini{width:76px;height:76px;border-radius:12px;object-fit:cover;background:var(--s2)}
+.ini{display:grid;place-items:center;font:700 26px "Barlow Condensed";color:var(--silver);border:1px solid var(--line)}
+.no{position:absolute;right:-6px;bottom:-6px;min-width:34px;height:34px;padding:0 6px;border-radius:9px;background:var(--lime);color:var(--lime-ink);font:800 22px/34px "Barlow Condensed";text-align:center;box-shadow:0 0 0 3px var(--s1)}
+.pl h3{margin:0;font-size:22px;font-weight:700;line-height:1.1}
+.ln{margin:2px 0 0;color:var(--mute);font-size:14px}
+.ln b{color:var(--ink);font-weight:600}
+.pa{grid-column:1/-1;display:flex;flex-wrap:nowrap;gap:6px;margin-top:10px}
+.pa .b{flex:1 1 auto;min-width:0;min-height:40px;font-size:13.5px;padding:0 10px}
+@media(max-width:380px){.pa .b{font-size:12.5px;padding:0 7px}.chip{padding:0 10px}.chips{gap:5px}}
+.empty{color:var(--mute);padding:20px;border:1px dashed var(--line);border-radius:14px}
+.gl{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.gl li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.gt{font:800 26px/1 "Barlow Condensed";white-space:nowrap;min-width:5.6em}
+.gt small{display:block;font:500 13px "Libre Franklin";color:var(--mute);margin-top:4px}
+.go{display:flex;align-items:center;gap:10px;font-weight:600}
+.go img{width:34px;height:34px;object-fit:contain;background:#fff;border-radius:50%;padding:2px;flex:none}
+.gw{color:var(--mute);font-size:14px;font-weight:400}
+.pill{font:700 15px "Barlow Condensed";letter-spacing:.03em;padding:4px 10px;border-radius:8px;border:1px solid var(--line);white-space:nowrap;text-transform:uppercase}
+.pill.w{background:var(--lime);color:var(--lime-ink);border-color:var(--lime)}
+.pill.l{background:#3a1d1a;color:#ffb4ab;border-color:#5a2a25}
+.pill.on{background:var(--red);color:#fff;border-color:var(--red)}
+.ct{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px}
+.cc{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.cc h3{margin:0 0 4px;font-size:20px}
+.cc p{margin:2px 0;color:var(--mute);font-size:15px;overflow-wrap:anywhere}
+.cc a{color:var(--lime)}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:13.5px;padding-block:20px 40px}
+footer a{color:var(--silver)}
+footer button{background:none;border:0;color:var(--lime);font:inherit;text-decoration:underline;cursor:pointer;padding:0}
+dialog{background:var(--s1);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:22px;max-width:min(440px,92vw);width:100%}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h2{display:flex;align-items:center;gap:10px}
+dialog p{color:var(--mute);margin:8px 0 14px}
+.amts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.amt{height:48px;border-radius:12px;border:1px solid var(--line);background:var(--s2);color:var(--ink);font:700 20px "Barlow Condensed";cursor:pointer}
+.amt[aria-pressed=true]{background:var(--lime);color:var(--lime-ink);border-color:var(--lime)}
+.pay{display:grid;gap:8px}
+.pay .b{min-height:48px;font-size:15px}
+.close{position:absolute;top:10px;right:12px;width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:var(--mute);font-size:26px;cursor:pointer}
+.note{font-size:13px;color:var(--mute)}
+@media(max-width:640px){.tab{padding:8px 10px;font-size:12px}.tab b{font-size:23px}.crest{width:48px}.top p{font-size:13px}.sup span{display:none}.sup{padding:0 10px}.nm{grid-template-columns:minmax(0,1fr)}.cd{text-align:left}.side{font-size:14px}.logo{width:44px;height:44px}.q{flex:1 1 100%}.cnt{margin-left:0}.gl li{grid-template-columns:auto minmax(0,1fr)}.gl .pill{grid-column:2;justify-self:start}}
+@media(max-width:400px){.pl{grid-template-columns:64px minmax(0,1fr)}.ph,.ph img,.ph .ini{width:64px;height:64px}}
+@media(prefers-reduced-motion:reduce){.pl{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="w">
+<img class="crest" src="/img/crest.png" alt="Fort Wayne United FC crest">
+<div><h1>Fort Wayne United FC</h1><p id="evline">College coach roster · MLS NEXT Fest</p></div>
+<button class="sup" id="supbtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg><span>Support this page</span></button>
+</div>
+<nav class="w tabs" id="tabs" role="tablist" aria-label="Age group"></nav>
+</header>
+
+<main>
+<div class="w hero"><div class="nm" id="nm"></div></div>
+
+<div class="find"><div class="w">
+<label class="q" for="q"><span>#</span><input id="q" autocomplete="off" inputmode="text" placeholder="Uniform # or name" aria-label="Find a player by uniform number or name"></label>
+<div class="chips" id="chips"></div>
+<span class="msg" id="msg" role="status"></span>
+<span class="cnt" id="cnt"></span>
+<button class="b pri mst" id="mst" type="button">Email starred</button>
+</div></div>
+
+<div class="w">
+<section id="squad-sec"><h2 id="sqh">Squad</h2><p class="sub" id="sqs"></p><div class="squad" id="squad"></div></section>
+<section id="games"><h2>Matches this week</h2><p class="sub" id="gsub">Arizona time (MST)</p><ul class="gl" id="gl"></ul></section>
+<section id="contact"><h2>Contact</h2><p class="sub" id="ctnote"></p><div class="ct" id="ct"></div></section>
+</div>
+</main>
+<footer><div class="w">
+<p id="srcline">Schedules and scores from the league feed via <a id="trk" href="https://mlsnexttracker.com/fest" target="_blank" rel="noopener">MLS NEXT Tracker</a>. Player details from public <a id="srl" href="#" target="_blank" rel="noopener">SportsRecruits</a> profiles. Updated <span id="upd"></span>.</p>
+<p>Made by Fort Wayne United FC families for visiting college coaches. Not an official <span id="lg">MLS NEXT</span> site. <button type="button" id="supbtn2">Support this page</button></p>
+</div></footer>
+
+<dialog id="dlg" aria-labelledby="dlgh">
+<button class="close" type="button" id="dlgx" aria-label="Close">×</button>
+<h2 id="dlgh"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#c7da30" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>Keep this page running</h2>
+<p>Rosters, film links and match times for every FW United team in one scan. Built by a club parent; a small donation covers hosting and printing the sideline QR sheets.</p>
+<div class="amts" id="amts"></div>
+<div class="pay" id="pay"></div>
+<p class="note" id="paynote"></p>
+</dialog>
+
+<script>
+{
+const D=/*__DATA__*/null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TZ='America/Phoenix',LEN=105*60e3;
+const local=Intl.DateTimeFormat().resolvedOptions().timeZone;
+const f=(o,tz=TZ)=>new Intl.DateTimeFormat('en-US',{timeZone:tz,...o});
+const fDay=f({weekday:'short',month:'short',day:'numeric'}),fTime=f({hour:'numeric',minute:'2-digit'});
+const fLocal=f({hour:'numeric',minute:'2-digit',timeZoneName:'short'},local);
+const sameTz=fTime.format(new Date())===f({hour:'numeric',minute:'2-digit'},local).format(new Date());
+const yourTime=d=>sameTz?'':` · ${fLocal.format(d)} your time`;
+const site=s=>(s||'').replace(/\s*-?\s*Field.*$/i,'').trim();
+const maps=s=>`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site(s)+', Mesa, AZ')}`;
+const ini=n=>n.split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+const res=g=>{if(g.us==null||g.them==null)return null;return g.us>g.them?'W':g.us<g.them?'L':'T'};
+const state=(g,now)=>{const t=Date.parse(g.t);if(res(g))return'final';if(t<=now&&now<t+LEN)return'live';if(now>=t+LEN)return'final';return'up'};
+
+$('evline').textContent=['College coach roster',D.event.title,D.event.place].filter(Boolean).join(' · ');
+$('srl').href=D.club.sportsrecruits;
+$('ctnote').textContent=D.contact_note;$('lg').textContent=D.event.league||'league';
+if(!D.event.tracker)$('srcline').innerHTML=`Rosters from the team. Player details from public <a href="${esc(D.club.sportsrecruits)}" target="_blank" rel="noopener">SportsRecruits</a> profiles where linked. Updated <span id="upd"></span>.`;
+$('upd').textContent=f({month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(new Date(D.updated));
+
+const now=Date.now();
+const nextOf=T=>T.games.find(g=>state(g,now)!=='final');
+$('tabs').innerHTML=D.teams.map(T=>{const n=nextOf(T);const sub=n?`${fDay.format(new Date(n.t))}`:(T.games.length?'Group play done':'Schedule soon');
+ return `<button class="tab" role="tab" id="tab-${T.key}" data-k="${T.key}" aria-selected="false"><b>${esc(T.age)}</b><span>${esc(sub)}</span></button>`}).join('');
+
+let T=null,grp='All';
+const groups=['All','GK','DEF','MID','FWD'];
+const SK='fwu-stars';let stars=new Set();try{stars=new Set(JSON.parse(localStorage.getItem(SK)||'[]'))}catch(e){}
+const saveStars=()=>{try{localStorage.setItem(SK,JSON.stringify([...stars]))}catch(e){}};
+function chips(){const n=T?T.players.filter(p=>stars.has(p.id)).length:0;
+ $('chips').innerHTML=groups.map(g=>`<button class="chip" type="button" data-g="${g}" aria-pressed="${g===grp}">${g}</button>`).join('')+
+ `<button class="chip sc" type="button" data-g="STAR" aria-pressed="${grp==='STAR'}" aria-label="Starred players, ${n}">★ ${n||''}</button>`}
+
+function ics(g){const s=new Date(g.t),e=new Date(Date.parse(g.t)+LEN),z=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+ const body=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//FWU Coach Roster//EN','BEGIN:VEVENT',`UID:${T.key}-${z(s)}@fwu-roster`,`DTSTAMP:${z(new Date())}`,`DTSTART:${z(s)}`,`DTEND:${z(e)}`,`SUMMARY:${D.club.short} ${T.age} vs ${g.opp}`,`LOCATION:${g.field}`,`DESCRIPTION:Roster: ${T.url}`,'END:VEVENT','END:VCALENDAR'].join('\r\n');
+ return 'data:text/calendar;charset=utf-8,'+encodeURIComponent(body)}
+
+function hero(){const g=nextOf(T);const el=$('nm');
+ if(!g){const last=T.games[T.games.length-1];
+  el.innerHTML=`<div><div class="lab">${[T.age,D.event.division_label,T.group].filter(Boolean).map(esc).join(' · ')}</div><div class="when">${T.games.length?'Group play complete':'Match schedule coming soon'}</div><div class="where">${T.games.map(x=>`${res(x)||''} ${x.us??''}–${x.them??''} vs ${esc(x.opp)}`).join(' · ')}</div>${T.tracker?`<div class="acts"><a class="b" href="${esc(T.tracker)}" target="_blank" rel="noopener">Standings and later matches</a></div>`:''}</div>`;return}
+ const d=new Date(g.t),st=state(g,now),ms=Date.parse(g.t)-now;
+ const cd=st==='live'?'Live now':ms<36e5?`${Math.max(1,Math.round(ms/6e4))} min`:ms<864e5?`${Math.floor(ms/36e5)}h ${Math.round(ms%36e5/6e4)}m`:`${Math.round(ms/864e5)} days`;
+ el.innerHTML=`<div>
+ <div class="lab">${[st==='live'?'Playing now':'Next match',[T.age,D.event.division_label].filter(Boolean).join(' '),T.group].filter(Boolean).map(esc).join(' · ')}</div>
+ <div class="vs"><div class="side"><img class="logo" src="/img/crest.png" alt="">${esc(D.club.short)}</div><div class="x">vs</div><div class="side r">${esc(g.opp)}${g.logo?`<img class="logo" src="${esc(g.logo)}" alt="">`:''}</div></div>
+ <div class="when">${fDay.format(d)} · ${fTime.format(d)}<small>Arizona time${esc(yourTime(d))}</small></div>
+ <div class="where">${esc(g.field)}</div>
+ <div class="acts"><a class="b pri" href="${maps(g.field)}" target="_blank" rel="noopener">Directions</a><a class="b" href="${ics(g)}" download="fwu-${T.key}.ics">Add to calendar</a><a class="b" href="#games">All matches</a></div></div>
+ <div class="cd">${st==='live'?'Live':'In '+cd}<small>${st==='live'?'kicked off '+fTime.format(d):'until kickoff'}</small></div>`}
+
+function squad(){const P=T.players;
+ $('sqh').textContent=`${T.age} squad`;
+ const withN=P.filter(p=>p.n).length;
+ const G=[...new Set(P.map(p=>p.grad).filter(Boolean))].sort();
+ $('sqs').textContent=`${G.length?'Class of '+G.join(' & ')+' · ':''}${P.length} players${withN<P.length?` · ${withN} uniform numbers confirmed`:''} · tap ★ to save players to follow up on`;
+ $('squad').innerHTML=P.length?P.map(p=>`<article class="pl" id="${T.key}-p${esc(p.n||ini(p.name))}" data-g="${esc(p.g)}" data-n="${esc(p.n)}" data-name="${esc(p.name.toLowerCase())}" data-sr="${esc(p.id)}">
+ <button class="st" type="button" aria-pressed="${stars.has(p.id)}" aria-label="Star ${esc(p.name)}">${stars.has(p.id)?'★':'☆'}</button>
+ <div class="ph">${p.photo?`<img src="${esc(p.photo)}" alt="" loading="lazy">`:`<div class="ini">${esc(ini(p.name))}</div>`}${p.n?`<span class="no">${esc(p.n)}</span>`:''}</div>
+ <div><h3>${p.n?`<span class="sr">Number ${esc(p.n)}, </span>`:''}${esc(p.name)}</h3>
+ <p class="ln">${[p.pos&&`<b>${esc(p.pos)}</b>`,p.grad&&`Class of ${esc(p.grad)}`,p.ht&&esc(p.ht),p.foot&&`${esc(p.foot)} foot`].filter(Boolean).join(' · ')}</p>
+ ${p.hs||p.home?`<p class="ln">${[p.hs,p.home].filter(Boolean).map(esc).join(' · ')}</p>`:''}</div>
+ <div class="pa">${p.sr?`<a class="b pri" href="${esc(p.sr)}" target="_blank" rel="noopener">Player Profile</a>`:''}${p.video?`<a class="b" href="${esc(p.sr)}#film" target="_blank" rel="noopener">Film</a>`:''}<button class="b em" type="button" data-sr="${esc(p.id)}">Send Player Details</button>${p.email?`<a class="b" href="mailto:${esc(p.email)}">Email player</a>`:''}</div>
+ </article>`).join(''):'<p class="empty">Roster coming from the club. Check back shortly.</p>';
+ apply()}
+
+function games(){const tzNote=sameTz?'':` · times also shown in your time zone`;
+ $('gsub').textContent=T.games.length?[T.group,'Arizona time (MST)'+tzNote].filter(Boolean).join(' · '):'Schedule coming soon';
+ $('gl').innerHTML=T.games.map(g=>{const d=new Date(g.t),st=state(g,now),r=res(g);
+  const pill=r?`<span class="pill ${r==='W'?'w':r==='L'?'l':''}">${r} ${g.us}–${g.them}</span>`:st==='live'?'<span class="pill on">Live</span>':st==='final'?'<span class="pill">Final</span>':`<span class="pill">${g===nextOf(T)?'Next':'Scheduled'}</span>`;
+  return `<li><div class="gt">${fTime.format(d)}<small>${fDay.format(d)}${sameTz?'':'<br>'+esc(fLocal.format(d))}</small></div>
+  <div><div class="go">${g.logo?`<img src="${esc(g.logo)}" alt="">`:''}<span>vs ${esc(g.opp)}<br><a class="gw" href="${maps(g.field)}" target="_blank" rel="noopener">${esc(g.field)}</a></span></div></div>${pill}</li>`}).join('')+
+  (T.tracker?`<li style="grid-template-columns:1fr"><a class="b" href="${esc(T.tracker)}" target="_blank" rel="noopener">Live scores and standings on MLS NEXT Tracker</a></li>`:'')+
+  (T.games.length?'':'<li style="grid-template-columns:1fr"><span class="sub">Match times and fields will be posted here.</span></li>')}
+
+function contact(){const S=D.staff.filter(s=>!s.team||s.team===T.key);
+ $('ct').innerHTML=S.map(s=>`<div class="cc"><h3>${esc(s.name)}</h3><p>${s.role.split(/,\s*/).map(esc).join('<br>')}</p>${s.email?`<p><a href="mailto:${esc(s.email)}">${esc(s.email)}</a></p>`:''}${s.phone?`<p><a href="tel:${esc(s.phone.replace(/[^0-9+]/g,''))}">${esc(s.phone)}</a></p>`:''}</div>`).join('')+
+ `<div class="cc"><h3>${esc(D.club.name)}</h3><p>${esc(D.club.league_line||'')}</p><p><a href="${esc(D.club.website)}" target="_blank" rel="noopener">${esc(D.club.website.replace(/^https?:\/\/|\/$/g,''))}</a></p><p><a href="${esc(D.club.sportsrecruits)}" target="_blank" rel="noopener">All club players on SportsRecruits</a></p></div>`}
+
+function apply(){let c=0;for(const el of document.querySelectorAll('.pl')){const on=stars.has(el.dataset.sr);el.classList.toggle('on',on);const show=grp==='All'||(grp==='STAR'?on:el.dataset.g===grp);el.hidden=!show;if(show)c++}
+ $('cnt').textContent=grp==='STAR'&&!c?'Tap ☆ on a player to star them':`${c} player${c===1?'':'s'}`;chips();
+ const n=T.players.filter(p=>stars.has(p.id)).length;$('mst').classList.toggle('show',n>0);$('mst').textContent=`Email ${n} starred`}
+
+function show(k,push){T=D.teams.find(t=>t.key===k)||D.teams[0];grp='All';$('q').value='';$('msg').textContent='';
+ for(const b of document.querySelectorAll('.tab'))b.setAttribute('aria-selected',b.dataset.k===T.key);
+ document.title=`${D.club.short} ${T.age} Coach Roster`;hero();squad();games();contact();loadPdf();
+ if(push&&location.pathname!=='/'+T.key+'/')history.replaceState(null,'','/'+T.key+'/')}
+
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)show(b.dataset.k,true)});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;grp=b.dataset.g;apply()});
+let hitT;
+$('q').addEventListener('input',e=>{const v=e.target.value.trim().toLowerCase().replace(/^#/,'');
+ for(const el of document.querySelectorAll('.pl.hit'))el.classList.remove('hit');$('msg').textContent='';
+ if(!v){apply();return}
+ const cards=[...document.querySelectorAll('.pl')];
+ const hit=/^\d+$/.test(v)?cards.find(el=>el.dataset.n===v):cards.find(el=>el.dataset.name.includes(v));
+ if(!hit){$('msg').textContent=/^\d+$/.test(v)?`No #${v} listed yet`:'No match';return}
+ if(hit.hidden){grp='All';apply()}
+ hit.classList.add('hit');hit.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
+ clearTimeout(hitT);hitT=setTimeout(()=>hit.classList.remove('hit'),6000)});
+
+
+// stars
+$('squad').addEventListener('click',e=>{const s=e.target.closest('.st');if(s){const sr=s.closest('.pl').dataset.sr;
+  if(stars.has(sr))stars.delete(sr);else stars.add(sr);saveStars();const on=stars.has(sr);s.setAttribute('aria-pressed',on);s.textContent=on?'★':'☆';apply();return}
+ const m=e.target.closest('.em');if(m)sendMail(T.players.filter(p=>p.id===m.dataset.sr))});
+$('mst').addEventListener('click',()=>sendMail(T.players.filter(p=>stars.has(p.id))));
+
+// email details (+ roster PDF attached where the phone allows it)
+let pdf=null,pdfKey='';
+function loadPdf(){if(!T.pdf||pdfKey===T.key)return;pdfKey=T.key;pdf=null;const k=T.key;
+ fetch(T.pdf).then(r=>r.ok?r.blob():null).then(b=>{if(b&&T.key===k)pdf=new File([b],T.pdf.split('/').pop(),{type:'application/pdf'})}).catch(()=>{})}
+const abs=u=>new URL(u,location.origin).href;
+function card(p){return [`${p.n?'#'+p.n+' ':''}${p.name}`,
+ [p.pos,p.grad&&`Class of ${p.grad}`,p.ht,p.foot&&`${p.foot} foot`].filter(Boolean).join(' · '),
+ [p.hs,p.home].filter(Boolean).join(' · '),
+ p.sr&&`Player profile: ${p.sr}`,p.video?`Film: ${p.sr}#film`:''].filter(Boolean).join('\n')}
+function body(P,withPdfLink){const S=D.staff||[];
+ return [[`${D.club.short} ${T.age}`,D.event.title,D.event.place].filter(Boolean).join(' · '),'',P.map(card).join('\n\n'),'',
+  ...(T.games.length?['MATCHES (Arizona time)',...T.games.map(g=>`${fDay.format(new Date(g.t))} ${fTime.format(new Date(g.t))} vs ${g.opp} · ${g.field}`),'']:[]),
+  'CLUB CONTACT',...S.map(s=>[s.name,s.role,s.phone,s.email].filter(Boolean).join(' · ')),'',
+  `Full ${T.age} roster: ${T.url}`,withPdfLink&&T.pdf?`Roster PDF: ${abs(T.pdf)}`:''].filter(x=>x!==false).join('\n').replace(/\n{3,}/g,'\n\n')}
+async function sendMail(P){if(!P.length)return;
+ const line=p=>[p.grad,p.name,p.n&&'#'+p.n].filter(Boolean).join(', ');
+ const subj=(P.length===1?line(P[0]):P.map(line).join('; '))+', '+D.club.name;
+ if(pdf&&navigator.canShare&&navigator.canShare({files:[pdf]})){
+  try{await navigator.share({title:subj,text:body(P,false),files:[pdf]});return}catch(e){if(e.name==='AbortError')return}}
+ location.href=`mailto:?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body(P,true))}`}
+
+// support dialog
+const SUP=D.support||{};let amt=10;
+function payLinks(){const L=[];
+ if(SUP.venmo)L.push(`<a class="b pri" target="_blank" rel="noopener" href="https://venmo.com/${encodeURIComponent(SUP.venmo.replace(/^@/,''))}?txn=pay&amount=${amt||''}&note=${encodeURIComponent('FW United coach roster page')}">Venmo${amt?' $'+amt:''}</a>`);
+ if(SUP.stripe_link)L.push(`<a class="b" target="_blank" rel="noopener" href="${esc(SUP.stripe_link)}">Apple Pay or card</a>`);
+ if(SUP.buymeacoffee)L.push(`<a class="b" target="_blank" rel="noopener" href="https://buymeacoffee.com/${encodeURIComponent(SUP.buymeacoffee)}">Buy Me a Coffee</a>`);
+ if(SUP.paypal_donate_url)L.push(`<a class="b" target="_blank" rel="noopener" href="${esc(SUP.paypal_donate_url)}">PayPal</a>`);
+ $('pay').innerHTML=L.join('');
+ $('paynote').textContent=L.length?(SUP.venmo?'Venmo opens with the amount filled in. ':'')+'PayPal lets you choose the amount on the next screen.':'Payment links are being connected. Thank you for checking.'}
+$('amts').innerHTML=[5,10,25,0].map(a=>`<button class="amt" type="button" data-a="${a}" aria-pressed="${a===10}">${a?'$'+a:'Other'}</button>`).join('');
+$('amts').addEventListener('click',e=>{const b=e.target.closest('.amt');if(!b)return;amt=+b.dataset.a;for(const x of document.querySelectorAll('.amt'))x.setAttribute('aria-pressed',x===b);payLinks()});
+const open=()=>{payLinks();try{$('dlg').showModal()}catch(e){$('dlg').setAttribute('open','')}};
+$('supbtn').addEventListener('click',open);$('supbtn2').addEventListener('click',open);
+$('dlgx').addEventListener('click',()=>$('dlg').close());
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+
+const pick=()=>{const ok=k=>D.teams.some(t=>t.key===k);
+ const p=(location.pathname.match(/\/(u\d+)\/?$/i)||[])[1];if(p&&ok(p.toLowerCase()))return p.toLowerCase();
+ const h=location.hash.slice(1);if(ok(h))return h;return D.teams[0].key};
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(D.teams.some(t=>t.key===h)&&(!T||T.key!==h))show(h,false)});
+show(pick(),false);
+}
+</script>
+</body>
+</html>
