@@ -85,15 +85,16 @@ h2{font-size:30px;font-weight:800;margin:0 0 4px;line-height:1.05}
 .mst{display:none}
 .mst.show{display:inline-flex}
 .pl.hit{box-shadow:0 0 0 3px var(--lime)}
-.ph{position:relative;width:76px;height:76px;grid-row:span 2}
+.ph{position:relative;width:76px;height:76px}
 .ph img,.ph .ini{width:76px;height:76px;border-radius:12px;object-fit:cover;background:var(--s2)}
 .ini{display:grid;place-items:center;font:700 26px "Barlow Condensed";color:var(--silver);border:1px solid var(--line)}
 .no{position:absolute;right:-6px;bottom:-6px;min-width:34px;height:34px;padding:0 6px;border-radius:9px;background:var(--lime);color:var(--lime-ink);font:800 22px/34px "Barlow Condensed";text-align:center;box-shadow:0 0 0 3px var(--s1)}
 .pl h3{margin:0;font-size:22px;font-weight:700;line-height:1.1}
 .ln{margin:2px 0 0;color:var(--mute);font-size:14px}
 .ln b{color:var(--ink);font-weight:600}
-.pa{grid-column:2;display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.pa .b{min-height:38px;font-size:13.5px;padding:0 12px}
+.pa{grid-column:1/-1;display:flex;flex-wrap:nowrap;gap:6px;margin-top:10px}
+.pa .b{flex:1 1 auto;min-width:0;min-height:40px;font-size:13.5px;padding:0 10px}
+@media(max-width:380px){.pa .b{font-size:12.5px;padding:0 7px}.chip{padding:0 10px}.chips{gap:5px}}
 .empty{color:var(--mute);padding:20px;border:1px dashed var(--line);border-radius:14px}
 .gl{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .gl li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
@@ -233,7 +234,7 @@ function squad(){const P=T.players;
  <div><h3>${p.n?`<span class="sr">Number ${esc(p.n)}, </span>`:''}${esc(p.name)}</h3>
  <p class="ln">${[p.pos&&`<b>${esc(p.pos)}</b>`,p.grad&&`Class of ${esc(p.grad)}`,p.ht&&esc(p.ht),p.foot&&`${esc(p.foot)} foot`].filter(Boolean).join(' · ')}</p>
  ${p.hs||p.home?`<p class="ln">${[p.hs,p.home].filter(Boolean).map(esc).join(' · ')}</p>`:''}</div>
- <div class="pa"><a class="b pri" href="${esc(p.sr)}" target="_blank" rel="noopener">SportsRecruits profile</a>${p.video?`<a class="b" href="${esc(p.sr)}#film" target="_blank" rel="noopener">Film</a>`:''}<button class="b em" type="button" data-sr="${esc(p.sr)}">Send Player Details</button>${p.email?`<a class="b" href="mailto:${esc(p.email)}">Email player</a>`:''}</div>
+ <div class="pa"><a class="b pri" href="${esc(p.sr)}" target="_blank" rel="noopener">SportsRecruits</a>${p.video?`<a class="b" href="${esc(p.sr)}#film" target="_blank" rel="noopener">Film</a>`:''}<button class="b em" type="button" data-sr="${esc(p.sr)}">Send Player Details</button>${p.email?`<a class="b" href="mailto:${esc(p.email)}">Email player</a>`:''}</div>
  </article>`).join(''):'<p class="empty">Roster coming from the club. Check back shortly.</p>';
  apply()}
 

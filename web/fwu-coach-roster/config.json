@@ -50,5 +50,21 @@
     "buymeacoffee": "",
     "stripe_link": ""
   },
-  "overrides": {}
+  "overrides": {
+    "colson_boersma": {
+      "grad": "2028"
+    },
+    "johnny_yates": {
+      "grad": "2028"
+    },
+    "mang_khai_en": {
+      "grad": "2028"
+    },
+    "miles_clark8": {
+      "grad": "2028"
+    },
+    "simon_brewer": {
+      "grad": "2028"
+    }
+  }
 }
