@@ -1,5 +1,5 @@
 {
-  "base_url": "https://claude.ai/artifact/DAcQ4XR4AkSaVapbHBqhjM",
+  "base_url": "https://fwunited-coach-roster.netlify.app/",
   "club": {
     "name": "Fort Wayne United FC",
     "short": "FW United",
@@ -16,16 +16,31 @@
     "division_label": "Academy Showcase"
   },
   "teams": [
-    {"key": "u15", "age": "U15", "grad": "2030"},
-    {"key": "u16", "age": "U16", "grad": "2029"},
-    {"key": "u17", "age": "U17", "grad": "2028"},
-    {"key": "u19", "age": "U19", "grad": "2027"}
+    {
+      "key": "u19",
+      "age": "U19",
+      "grad": "2027"
+    },
+    {
+      "key": "u17",
+      "age": "U17",
+      "grad": "2028"
+    }
   ],
-  "staff": [],
+  "staff": [
+    {
+      "name": "Ola Ladapo",
+      "role": "MLS NEXT Academy U17 & U19 Head Coach",
+      "email": "",
+      "phone": "",
+      "team": ""
+    }
+  ],
   "support": {
-    "venmo": "",
-    "paypal_donate_url": "",
-    "buymeacoffee": ""
+    "venmo": "Jeff-Wike",
+    "paypal_donate_url": "https://www.paypal.com/qrcodes/p2pqrc/QNEPGDC54VY7U",
+    "buymeacoffee": "",
+    "stripe_link": ""
   },
   "overrides": {}
 }

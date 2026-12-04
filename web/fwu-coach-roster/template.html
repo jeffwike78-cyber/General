@@ -257,10 +257,11 @@ $('q').addEventListener('input',e=>{const v=e.target.value.trim().toLowerCase().
 const SUP=D.support||{};let amt=10;
 function payLinks(){const L=[];
  if(SUP.venmo)L.push(`<a class="b pri" target="_blank" rel="noopener" href="https://venmo.com/${encodeURIComponent(SUP.venmo.replace(/^@/,''))}?txn=pay&amount=${amt||''}&note=${encodeURIComponent('FW United coach roster page')}">Venmo${amt?' $'+amt:''}</a>`);
+ if(SUP.stripe_link)L.push(`<a class="b" target="_blank" rel="noopener" href="${esc(SUP.stripe_link)}">Apple Pay or card</a>`);
  if(SUP.buymeacoffee)L.push(`<a class="b" target="_blank" rel="noopener" href="https://buymeacoffee.com/${encodeURIComponent(SUP.buymeacoffee)}">Buy Me a Coffee</a>`);
  if(SUP.paypal_donate_url)L.push(`<a class="b" target="_blank" rel="noopener" href="${esc(SUP.paypal_donate_url)}">PayPal</a>`);
  $('pay').innerHTML=L.join('');
- $('paynote').textContent=L.length?'On Buy Me a Coffee and PayPal you choose the amount on the next screen.':'Payment links are being connected. Thank you for checking.'}
+ $('paynote').textContent=L.length?(SUP.venmo?'Venmo opens with the amount filled in. ':'')+'PayPal lets you choose the amount on the next screen.':'Payment links are being connected. Thank you for checking.'}
 $('amts').innerHTML=[5,10,25,0].map(a=>`<button class="amt" type="button" data-a="${a}" aria-pressed="${a===10}">${a?'$'+a:'Other'}</button>`).join('');
 $('amts').addEventListener('click',e=>{const b=e.target.closest('.amt');if(!b)return;amt=+b.dataset.a;for(const x of document.querySelectorAll('.amt'))x.setAttribute('aria-pressed',x===b);payLinks()});
 const open=()=>{payLinks();try{$('dlg').showModal()}catch(e){$('dlg').setAttribute('open','')}};

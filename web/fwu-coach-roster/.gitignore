@@ -1,2 +1,3 @@
 # Generated QR sheets: rebuild with make_pdfs.js after setting base_url
 print/*.pdf
+.netlify
