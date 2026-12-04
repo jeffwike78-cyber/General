@@ -6,3 +6,13 @@
   for = "/*"
   [headers.values]
     Cache-Control = "public, max-age=300"
+
+# U17 was removed; old U17 links/QR codes land on the U19 page instead of a 404
+[[redirects]]
+  from = "/u17/*"
+  to = "/u19/"
+  status = 302
+[[redirects]]
+  from = "/u17"
+  to = "/u19/"
+  status = 302
