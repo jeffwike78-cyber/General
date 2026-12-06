@@ -171,7 +171,7 @@ dialog p{color:var(--mute);margin:8px 0 14px}
 <p class="note" id="paynote"></p>
 </dialog>
 
-<script>
+<!--GCCFG--><script>
 {
 const D=/*__DATA__*/null;
 const $=id=>document.getElementById(id);
@@ -324,7 +324,14 @@ const pick=()=>{const ok=k=>D.teams.some(t=>t.key===k);
  const h=location.hash.slice(1);if(ok(h))return h;return D.teams[0].key};
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(D.teams.some(t=>t.key===h)&&(!T||T.key!==h))show(h,false)});
 show(pick(),false);
+// visit + click counts (GoatCounter, no cookies)
+const track=w=>{try{window.goatcounter&&goatcounter.count&&goatcounter.count({event:true,path:`${(D.analytics||{}).label||'site'}/${T.key} · ${w}`,title:w})}catch(e){}};
+document.addEventListener('click',e=>{const el=e.target.closest('.pa .b,.st,#mst,#pay a,#supbtn,#supbtn2');if(!el)return;
+ const card=el.closest('.pl'),who=card?' · '+(card.querySelector('h3')||{}).textContent.replace(/^Number \S+, /,''):'';
+ const what=el.classList.contains('st')?(el.textContent.trim()==='★'?'Unstarred':'Starred'):el.id==='mst'?'Email starred':el.id&&el.id.startsWith('supbtn')?'Opened donate':el.closest('#pay')?'Donate '+el.textContent.trim():el.textContent.trim();
+ track(what+who)},true);
 }
 </script>
+<!--ANALYTICS-->
 </body>
 </html>

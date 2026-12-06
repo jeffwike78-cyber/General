@@ -120,5 +120,9 @@
     "buymeacoffee": "",
     "stripe_link": ""
   },
-  "overrides": {}
+  "overrides": {},
+  "analytics": {
+    "goatcounter": "fwunited",
+    "label": "girls"
+  }
 }

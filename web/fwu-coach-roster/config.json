@@ -120,5 +120,9 @@
     "simon_brewer": {
       "grad": "2028"
     }
+  },
+  "analytics": {
+    "goatcounter": "fwunited",
+    "label": "boys"
   }
 }

@@ -192,10 +192,17 @@ def main():
                       "tracker": f"https://mlsnexttracker.com/fest/{t['key']}/{cfg['event']['division']}/{trk}" if cfg["event"].get("tracker", True) else "",
                       "url": f"{cfg['base_url']}{t['key']}/", "pdf": f"/{t['key']}/FWU-{t['age']}-roster.pdf"})
     data = {"club": cfg["club"], "event": cfg["event"], "staff": cfg.get("staff", []), "support": cfg.get("support", {}),
+            "analytics": {"label": cfg.get("analytics", {}).get("label", "")},
             "contact_note": cfg.get("contact_note", "Message any player through the Message button on their SportsRecruits profile (college coach login)."),
             "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "teams": teams}
     blob = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     html = (ROOT / "template.html").read_text().replace("/*__DATA__*/null", blob)
+    gc = cfg.get("analytics", {}).get("goatcounter", "")
+    if gc:  # GoatCounter: cookieless visit counts; ?src=qr on the printed QR marks scans
+        label = json.dumps(cfg["analytics"].get("label", ""))
+        html = html.replace("<!--GCCFG-->", f'<script>window.goatcounter={{path:function(){{return {label}+location.pathname}}}}</script>\n')
+        html = html.replace("<!--ANALYTICS-->", f'<script data-goatcounter="https://{gc}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>')
+    html = html.replace("<!--GCCFG-->", "").replace("<!--ANALYTICS-->", "")
     (SITE / "index.html").write_text(html)
     for t in teams:  # one real page per team, so each QR opens its own squad
         (SITE / t["key"]).mkdir(exist_ok=True)
@@ -205,7 +212,7 @@ def main():
         page = ptpl.replace("/*__DATA__*/null", json.dumps({"team": t, "club": cfg["club"], "event": cfg["event"], "staff": cfg.get("staff", []),
                                        "bullet1": cfg.get("print_bullet1", "Every player's SportsRecruits profile and film"),
                                        "footer": cfg.get("print_footer", "Message players through their SportsRecruits profile.")}, ensure_ascii=False).replace("</", "<\\/"))
-        page = page.replace("<!--QR-->", qr_svg(t["url"])).replace("/img/", f"../{SITE.name}/img/").replace('"img/', f'"../{SITE.name}/img/')
+        page = page.replace("<!--QR-->", qr_svg(t["url"] + "?src=qr")).replace("/img/", f"../{SITE.name}/img/").replace('"img/', f'"../{SITE.name}/img/')
         (PRINT / f"{t['key']}.html").write_text(page)
     for t in teams:
         print(f"  {t['age']}: {len(t['players'])} players, {sum(1 for p in t['players'] if p['n'])} with numbers, {len(t['games'])} games")
